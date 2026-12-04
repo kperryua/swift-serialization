@@ -98,13 +98,14 @@ public struct JSONSerializer {
     
     // TODO: Temporarily public
     
+    // Inlinable for the same reason as the `CommonSerializable` overload below: `JSONSerializable`'s requirement is
+    // generic over the serializer, so it has to be called with `JSONDirectSerializer` known to be specialized.
     @_disfavoredOverload
+    @inlinable
     public func serialize(_ value: borrowing some JSONSerializable & ~Copyable) throws(SerializationError) -> GrowableSerializationBytes {
-        var rootNode = JSONDirectSerializer.StructurePathNode.root
-        var state = JSONDirectSerializer.State(options: self.options)
-        try value.serialize(to: JSONDirectSerializer(stateRef: MutableRef(&state), node: MutableRef(&rootNode)))
-        state.fillEmptySlot(since: 0)
-        return state.takeBytes()
+        try _serializeWithRootSerializer { serializer throws(SerializationError) in
+            try value.serialize(to: serializer)
+        }
     }
     
     // Inlinable so the client specializes the value's `serialize(to:)` for `JSONDirectSerializer`:
@@ -128,11 +129,13 @@ public struct JSONSerializer {
     }
     
     // TODO: Replace with a more desirable span-based interface
+    @inlinable
     public func serialize<T: ~Copyable>(_ value: borrowing some JSONSerializable & ~Copyable, _ resultSpanClosure: (RawSpan) throws(SerializationError) -> T) throws(SerializationError) -> T {
         let bytes: GrowableSerializationBytes = try self.serialize(value)
         return try resultSpanClosure(bytes.span.bytes)
     }
     
+    @inlinable
     public func serialize<T: ~Copyable>(_ value: borrowing some JSONSerializable & CommonSerializable & ~Copyable, _ resultSpanClosure: (RawSpan) throws(SerializationError) -> T) throws(SerializationError) -> T {
         @_transparent func asJSON<TAsJSON: JSONSerializable & ~Copyable>(_ value: borrowing TAsJSON) throws(SerializationError) -> T {
             try self.serialize(value, resultSpanClosure)
@@ -147,7 +150,7 @@ public struct JSONSerializer {
     }
 }
 
-public struct JSONDirectSerializer: CommonSerializer, ~Copyable, ~Escapable {
+public struct JSONDirectSerializer: JSONSerializerProtocol, ~Copyable, ~Escapable {
     enum StructurePathNode {
         case root
         case array(Int, parent: UnsafeMutablePointer<StructurePathNode>)
@@ -501,7 +504,7 @@ extension JSONDirectSerializer {
 }
 
 extension JSONDirectSerializer {
-    public struct DictionarySerializer: CommonDictionarySerializer, CommonStructSerializer, ~Copyable, ~Escapable {
+    public struct DictionarySerializer: JSONDictionarySerializer, ~Copyable, ~Escapable {
         public typealias KeySerializer = DictionaryKeySerializer
         public typealias ValueSerializer = JSONDirectSerializer
         
@@ -651,68 +654,8 @@ extension JSONDirectSerializer {
     public typealias StructSerializer = DictionarySerializer
 }
 
-// MARK: - Convenience Extensions for DictionarySerializer
-
-extension JSONDirectSerializer.DictionarySerializer {
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize(field: some JSONOptimizedSerializationField, valueSerializer: (consuming JSONDirectSerializer) throws(SerializationError) -> Void) throws(SerializationError) {
-        try field.withUTF8Span { span throws(SerializationError) in
-            try valueSerializer(try self.valueSerializer(forKey: span, checkForEscapes: false))
-        }
-    }
-    
-    /// Convenience: serialize a JSONSerializable value for a key.
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: JSONSerializable & ~Copyable>(key: UTF8Span, checkForEscapes: Bool = true, value: borrowing T) throws(SerializationError) {
-        try self.valueSerializer(forKey: key, checkForEscapes: checkForEscapes).serialize(value)
-    }
-    
-    /// Convenience: serialize a JSONSerializable value for a key.
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: JSONSerializable & ~Copyable>(key: String, value: borrowing T) throws(SerializationError) {
-        let span = key.utf8Span
-        try self.valueSerializer(forKey: span, checkForEscapes: true).serialize(value)
-        withExtendedLifetime(span) {}
-    }
-    
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: JSONSerializable & ~Copyable>(field: some SerializationField, value: borrowing T) throws(SerializationError) {
-        try field.withUTF8Span { span throws(SerializationError) in
-            try self.valueSerializer(forKey: span, checkForEscapes: true).serialize(value)
-        }
-    }
-    
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: JSONSerializable & ~Copyable>(field: some JSONOptimizedSerializationField, value: borrowing T) throws(SerializationError) {
-        try field.withUTF8Span { span throws(SerializationError) in
-            try self.valueSerializer(forKey: span, checkForEscapes: false).serialize(value)
-        }
-    }
-    
-#if !hasFeature(Embedded)
-    /// Convenience: serialize an Encodable value for a key.
-    @_disfavoredOverload
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: Encodable>(key: UTF8Span, checkForEscapes: Bool = true, value: T) throws(SerializationError) {
-        try self.valueSerializer(forKey: key, checkForEscapes: checkForEscapes).serialize(value)
-    }
-#endif
-}
-
 extension JSONDirectSerializer {
-    public struct ArraySerializer: CommonArraySerializer, ~Copyable, ~Escapable {
+    public struct ArraySerializer: JSONArraySerializer, ~Copyable, ~Escapable {
         var innerSerializer: JSONDirectSerializer
         var serializedFirstValue: Bool = false
         var pathNode: StructurePathNode
@@ -793,29 +736,6 @@ extension JSONDirectSerializer {
     }
 }
 
-// MARK: - Convenience Extensions for ArraySerializer
-
-extension JSONDirectSerializer.ArraySerializer {
-    /// Convenience: serialize a JSONSerializable value.
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: JSONSerializable & ~Copyable>(_ value: borrowing T) throws(SerializationError) {
-        try self.elementSerializer().serialize(value)
-    }
-    
-#if !hasFeature(Embedded)
-    /// Convenience: serialize an Encodable value.
-        @_disfavoredOverload
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    @_lifetime(self: copy self)
-    public mutating func serialize<T: Encodable>(_ value: T) throws(SerializationError) {
-        try self.elementSerializer().serialize(value)
-    }
-#endif
-}
-
 extension JSONDirectSerializer {
     @_lifetime(copy self)
     public consuming func beginStruct(fieldCount _: Int?) throws(SerializationError) -> StructSerializer {
@@ -831,25 +751,6 @@ extension JSONDirectSerializer {
     public consuming func beginArray(elementCount _: Int?) throws(SerializationError) -> ArraySerializer {
         try self.beginArray()
     }
-    
-    /// Serializes a dictionary inside `closure`.
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    public consuming func serializeDictionary(_ closure: (inout DictionarySerializer) throws(SerializationError) -> Void) throws(SerializationError) {
-        var serializer = try self.beginDictionary()
-        try closure(&serializer)
-        try serializer.finish()
-    }
-    
-    /// Serializes an array inside `closure`.
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    public consuming func serializeArray(_ closure: (inout ArraySerializer) throws(SerializationError) -> Void) throws(SerializationError) {
-        var serializer = try self.beginArray()
-        try closure(&serializer)
-        try serializer.finish()
-    }
-    
 }
 
 // MARK: - Convenience Extensions for Context-based Serialization
@@ -868,13 +769,6 @@ extension JSONDirectSerializer {
         try Self.serializeAsJSON(value, to: self)
     }
     
-    // Picks the `JSONSerializable` path for types that are also `CommonSerializable`.
-    @_transparent
-    @_alwaysEmitIntoClient
-    public static func serializeAsJSON<T: JSONSerializable & ~Copyable>(_ value: borrowing T, to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
-        try serializer.serialize(value)
-    }
-    
     @inline(__always)
     @_alwaysEmitIntoClient
     public consuming func serialize<T: JSONSerializable & CommonSerializable>(_ value: borrowing T) throws(SerializationError) {
@@ -885,21 +779,6 @@ extension JSONDirectSerializer {
     @_alwaysEmitIntoClient
     public consuming func serialize<T: CommonSerializable>(_ value: borrowing T) throws(SerializationError) {
         try value.serialize(to: self)
-    }
-    
-    /// Convenience: serialize using an explicit context (inout version for stateful contexts).
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    public consuming func serialize<T: JSONSerializableWithContext & ~Copyable>(_ value: borrowing T, context: inout T.JSONSerializationContext) throws(SerializationError) {
-        try value.serialize(to: self, context: &context)
-    }
-    
-    /// Convenience: serialize using an explicit context (copyable version for static member syntax).
-    /// This enables clean syntax: `serializer.serialize(date, context: .iso8601)`
-    @inline(__always)
-    @_alwaysEmitIntoClient
-    public consuming func serialize<T: JSONSerializableWithContext & ~Copyable>(_ value: borrowing T, context: T.JSONSerializationContext) throws(SerializationError) where T.JSONSerializationContext: Copyable {
-        try value.serialize(to: self, context: context)
     }
 }
 

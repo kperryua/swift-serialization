@@ -142,7 +142,7 @@ struct JSONSerializationDeserializationTests {
         let name: String
         let age: Int
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 2) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "name", value: name)
                 try dictSerializer.serialize(key: "age", value: age)
@@ -175,7 +175,7 @@ struct JSONSerializationDeserializationTests {
         let person: SimpleStruct
         let metadata: [String: String]
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 2) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "person", value: person)
                 try dictSerializer.serialize(key: "metadata", value: metadata)
@@ -205,7 +205,7 @@ struct JSONSerializationDeserializationTests {
     }
     
     struct EmptyStruct: JSONSerializable, JSONDeserializable, Equatable {
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 0) { _ in
                 // Empty dictionary
             }
@@ -227,7 +227,7 @@ struct JSONSerializationDeserializationTests {
     }
     
     final class EmptyClass: JSONSerializable, JSONDeserializable, Equatable {
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 0) { _ in
                 // Empty dictionary
             }
@@ -253,7 +253,7 @@ struct JSONSerializationDeserializationTests {
         case off
         case on
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             switch self {
             case .off: try serializer.serialize(false)
             case .on: try serializer.serialize(true)
@@ -274,7 +274,7 @@ struct JSONSerializationDeserializationTests {
             self.value = value
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(value)
         }
         
@@ -298,7 +298,7 @@ struct JSONSerializationDeserializationTests {
             self.count = count
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(count)
         }
         
@@ -328,7 +328,7 @@ struct JSONSerializationDeserializationTests {
             self.country = country
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 5) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "street", value: street)
                 try dictSerializer.serialize(key: "city", value: city)
@@ -394,7 +394,7 @@ struct JSONSerializationDeserializationTests {
             self.website = website
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 3) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "name", value: name)
                 try dictSerializer.serialize(key: "email", value: email)
@@ -455,7 +455,7 @@ struct JSONSerializationDeserializationTests {
             self.id = id
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 4) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "name", value: name)
                 try dictSerializer.serialize(key: "email", value: email)
@@ -515,7 +515,7 @@ struct JSONSerializationDeserializationTests {
             self.employees = employees
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary(pairCount: 2) { dictSerializer throws(SerializationError) in
                 try dictSerializer.serialize(key: "address", value: address)
                 try dictSerializer.serialize(key: "employees", value: employees)
@@ -558,7 +558,7 @@ struct JSONSerializationDeserializationTests {
         case `false`
         case fileNotFound
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             switch self {
             case .true: try serializer.serialize(true)
             case .false: try serializer.serialize(false)
@@ -582,7 +582,7 @@ struct JSONSerializationDeserializationTests {
         
         init() {}
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(values)
         }
         
@@ -612,7 +612,7 @@ struct JSONSerializationDeserializationTests {
             self.values = values
         }
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(values)
         }
         
@@ -639,7 +639,7 @@ struct JSONSerializationDeserializationTests {
     fileprivate struct FloatNaNPlaceholder : JSONSerializable, JSONDeserializable, Equatable {
         init() {}
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(Float.nan)
         }
         
@@ -659,7 +659,7 @@ struct JSONSerializationDeserializationTests {
     fileprivate struct DoubleNaNPlaceholder : JSONSerializable, JSONDeserializable, Equatable {
         init() {}
         
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serialize(Double.nan)
         }
         
@@ -847,7 +847,7 @@ struct JSONSerializationDeserializationTests {
             let doubles: [Double]
             let strings: [String]
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary(pairCount: 3) { dictSerializer throws(SerializationError) in
                     try dictSerializer.serialize(key: "integers", value: integers)
                     try dictSerializer.serialize(key: "doubles", value: doubles)
@@ -1027,7 +1027,7 @@ struct JSONSerializationDeserializationTests {
         struct Container: JSONSerializable, JSONDeserializable {
             let s: String
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary(pairCount: 1) { dictSerializer throws(SerializationError) in
                     try dictSerializer.serialize(key: "s", value: s)
                 }
@@ -1462,7 +1462,7 @@ struct JSONSerializationDeserializationTests {
             let floats : [Float]
             let doubles : [Double]
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary(pairCount: 2) { dictSerializer throws(SerializationError) in
                     try dictSerializer.serialize(key: "floats", value: floats)
                     try dictSerializer.serialize(key: "doubles", value: doubles)
@@ -1578,7 +1578,7 @@ struct JSONSerializationDeserializationTests {
             let doubles : [String:Double]
             let fullNumbers : [String:JSONPrimitive] // TODO: This was Decimal, but we don't currently have Decimal support built in to JSONDeserializer.
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary(pairCount: 2) { dictSerializer throws(SerializationError) in
                     try dictSerializer.serialize(key: "doubles", value: doubles)
                     try dictSerializer.serialize(key: "fullNumbers", value: fullNumbers)
@@ -1813,7 +1813,7 @@ struct JSONSerializationDeserializationTests {
     // A value that serializes nothing is written as an empty dictionary, as `JSONEncoder` does.
     @Test func typeSerializesNothing() {
         struct SerializesNothing : JSONSerializable {
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 // Nothing.
             }
         }
@@ -1838,7 +1838,7 @@ struct JSONSerializationDeserializationTests {
     @Test func redundantKeys() throws {
         // NOTE: This API is different than Encodable. Redundant keys are ALL recorded in the output, unless the given serializer specifically states that it does the additional work to unique keys.
         struct RedundantSerialization : JSONSerializable {
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { dictSerializer throws(SerializationError) in
                     try dictSerializer.serialize(key: "key", value: 42)
                     try dictSerializer.serialize(key: "key", value: 67)
@@ -1888,7 +1888,7 @@ struct JSONSerializationDeserializationTests {
                 return .init(dict: dict!)
             }
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeStruct(fieldCount: 1) { structSerializer throws(SerializationError) in
                     try structSerializer.serialize(key: "dict", value: self.dict)
                 }

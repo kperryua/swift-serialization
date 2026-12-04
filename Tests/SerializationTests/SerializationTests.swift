@@ -887,73 +887,73 @@ struct SerializationTests {
                     }
                 }
             }
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            enum DeserializationFields_allUntagged: Int, JSONOptimizedSerializationField {
+                case _0
+                case _1
+                case _2
+
+                var staticString: StaticString {
+                    switch self {
+                    case ._0: "_0"
+                    case ._1: "_1"
+                    case ._2: "_2"
+                    }
+                }
+            }
+            enum DeserializationFields_someTagged: Int, JSONOptimizedSerializationField {
+                case first
+                case _1
+                case _2
+
+                var staticString: StaticString {
+                    switch self {
+                    case .first: "first"
+                    case ._1: "_1"
+                    case ._2: "_2"
+                    }
+                }
+            }
+            enum DeserializationFields_allTagged: Int, JSONOptimizedSerializationField {
+                case first
+                case second
+                case third
+
+                var staticString: StaticString {
+                    switch self {
+                    case .first: "first"
+                    case .second: "second"
+                    case .third: "third"
+                    }
+                }
+            }
+            enum DeserializationFields_singleUntagged: Int, JSONOptimizedSerializationField {
+                case _0
+                var staticString: StaticString { "_0" }
+            }
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 switch self {
                 case .allUntagged(let _0, let _1, let _2):
-                    enum DeserializationFields: Int, JSONOptimizedSerializationField {
-                        case _0
-                        case _1
-                        case _2
-                        
-                        var staticString: StaticString {
-                            switch self {
-                            case ._0: "_0"
-                            case ._1: "_1"
-                            case ._2: "_2"
-                            }
-                        }
-                    }
                     // TODO: Bring back the ability to serialize the field directly?
                     try serializer.serializeEnumCase(CaseDeserializationFields.allUntagged, associatedValueCount: 3) { valueSerializer throws(SerializationError) in
-                        try valueSerializer.serialize(field: DeserializationFields._0, value: _0)
-                        try valueSerializer.serialize(field: DeserializationFields._1, value: _1)
-                        try valueSerializer.serialize(field: DeserializationFields._2, value: _2)
+                        try valueSerializer.serialize(field: DeserializationFields_allUntagged._0, value: _0)
+                        try valueSerializer.serialize(field: DeserializationFields_allUntagged._1, value: _1)
+                        try valueSerializer.serialize(field: DeserializationFields_allUntagged._2, value: _2)
                     }
                 case .someTagged(let first, let _1, let _2):
-                    enum DeserializationFields: Int, JSONOptimizedSerializationField {
-                        case first
-                        case _1
-                        case _2
-                        
-                        var staticString: StaticString {
-                            switch self {
-                            case .first: "first"
-                            case ._1: "_1"
-                            case ._2: "_2"
-                            }
-                        }
-                    }
                     try serializer.serializeEnumCase(CaseDeserializationFields.someTagged, associatedValueCount: 3) { valueSerializer throws(SerializationError) in
-                        try valueSerializer.serialize(field: DeserializationFields.first, value: first)
-                        try valueSerializer.serialize(field: DeserializationFields._1, value: _1)
-                        try valueSerializer.serialize(field: DeserializationFields._2, value: _2)
+                        try valueSerializer.serialize(field: DeserializationFields_someTagged.first, value: first)
+                        try valueSerializer.serialize(field: DeserializationFields_someTagged._1, value: _1)
+                        try valueSerializer.serialize(field: DeserializationFields_someTagged._2, value: _2)
                     }
                 case .allTagged(let first, let second, let third):
-                    enum DeserializationFields: Int, JSONOptimizedSerializationField {
-                        case first
-                        case second
-                        case third
-                        
-                        var staticString: StaticString {
-                            switch self {
-                            case .first: "first"
-                            case .second: "second"
-                            case .third: "third"
-                            }
-                        }
-                    }
                     try serializer.serializeEnumCase(CaseDeserializationFields.allTagged, associatedValueCount: 3) { valueSerializer throws(SerializationError) in
-                        try valueSerializer.serialize(field: DeserializationFields.first, value: first)
-                        try valueSerializer.serialize(field: DeserializationFields.second, value: second)
-                        try valueSerializer.serialize(field: DeserializationFields.third, value: third)
+                        try valueSerializer.serialize(field: DeserializationFields_allTagged.first, value: first)
+                        try valueSerializer.serialize(field: DeserializationFields_allTagged.second, value: second)
+                        try valueSerializer.serialize(field: DeserializationFields_allTagged.third, value: third)
                     }
                 case .singleUntagged(let _0):
-                    enum DeserializationFields: Int, JSONOptimizedSerializationField {
-                        case _0
-                        var staticString: StaticString { "_0" }
-                    }
                     try serializer.serializeEnumCase(CaseDeserializationFields.singleUntagged, associatedValueCount: 1) { valueSerializer throws(SerializationError) in
-                        try valueSerializer.serialize(field: DeserializationFields._0, value: _0)
+                        try valueSerializer.serialize(field: DeserializationFields_singleUntagged._0, value: _0)
                     }
                 }
             }
@@ -1461,7 +1461,7 @@ struct SerializationTests {
             let array: [Double]
             let old: OldCodable
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeStruct(fieldCount: 2) { structSerializer throws(SerializationError) in
                     try structSerializer.serialize(key: "array", value: array)
                     try structSerializer.serialize(key: "old", value: old)
@@ -1516,7 +1516,7 @@ struct SerializationTests {
     @Test func testPrettySerialization() throws {
         // TODO: More extensive testing.
         struct Test: JSONSerializable {
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeStruct(fieldCount: 2) { structSerializer throws(SerializationError) in
                     try structSerializer.serialize(key: "foo", value: "bar")
                     try structSerializer.serialize(key: "num", value: 42)
@@ -1545,7 +1545,7 @@ struct SerializationTests {
         struct Probe: JSONSerializable {
             let recorder: Recorder
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 recorder.paths.append("root: \(serializer.structurePath)")
                 var root = try serializer.beginDictionary()
                 recorder.paths.append("dict: \(root.structurePath)")
@@ -1596,7 +1596,7 @@ struct SerializationTests {
             let keys: [String]
             let recorder: Recorder
             
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 var dictionary = try serializer.beginDictionary()
                 for key in keys {
                     let value = try dictionary.valueSerializer(forKey: key.utf8Span)

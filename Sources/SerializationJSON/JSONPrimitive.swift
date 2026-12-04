@@ -119,7 +119,7 @@ extension JSONPrimitive: JSONDeserializable {
 }
 
 extension JSONPrimitive: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize<S: JSONSerializerProtocol & ~Copyable & ~Escapable>(to serializer: consuming S) throws(SerializationError) {
         switch self {
         case .null:
             try serializer.serializeNil()

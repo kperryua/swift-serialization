@@ -30,16 +30,16 @@ public protocol JSONDeserializationStrategy {
 
 /// A JSON-specialized serialization strategy.
 ///
-/// Conformers receive a concrete `JSONDirectSerializer` and can use JSON-native
-/// serialization primitives.
+/// Conformers receive a `JSONSerializerProtocol` serializer, which provides access
+/// to JSON-specific primitives.
 ///
 /// Types that also conform to ``CommonSerializationStrategy`` can use their
 /// `CommonSerializer` implementation to satisfy this requirement, since
-/// `JSONDirectSerializer` conforms to `CommonSerializer`. Provide a separate
+/// `JSONSerializerProtocol` refines `CommonSerializer`. Provide a separate
 /// implementation here only when you need JSON-specific behavior.
 public protocol JSONSerializationStrategy {
     associatedtype Value: ~Copyable
-    func serialize(_ value: borrowing Value, to serializer: consuming JSONDirectSerializer) throws(SerializationError)
+    func serialize(_ value: borrowing Value, to serializer: consuming some (JSONSerializerProtocol & ~Copyable & ~Escapable)) throws(SerializationError)
 }
 
 // MARK: JSON-specialized overloads
@@ -63,7 +63,7 @@ extension JSONDeserializerProtocol where Self: ~Copyable & ~Escapable {
     }
 }
 
-extension JSONDirectSerializer {
+extension JSONSerializerProtocol where Self: ~Copyable & ~Escapable {
     @_alwaysEmitIntoClient
     @inline(__always)
     public consuming func serialize<S: JSONSerializationStrategy>(_ value: borrowing S.Value, using strategy: S) throws(SerializationError) {

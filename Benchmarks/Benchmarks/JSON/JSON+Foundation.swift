@@ -76,13 +76,13 @@ extension Date: JSONDeserializable {
 }
 
 extension Data: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         try serializer.serializeBytes(self.bytes)
     }
 }
 
 extension Date: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         try serializer.serialize(self.timeIntervalSinceReferenceDate)
     }
 }

@@ -116,7 +116,7 @@ extension CoordinateFormat: JSONDeserializable {
 }
 
 extension CoordinateFormat: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.features) { valueSerializer throws(SerializationError) in
             try valueSerializer.serialize(features)
@@ -164,7 +164,7 @@ extension CoordinateFormat.CoordinateFeature: JSONDeserializable {
 }
 
 extension CoordinateFormat.CoordinateFeature: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.geometry) { valueSerializer throws(SerializationError) in
             try valueSerializer.serialize(geometry)
@@ -212,7 +212,7 @@ extension CoordinateFormat.CoordinateGeometry: JSONDeserializable {
 }
 
 extension CoordinateFormat.CoordinateGeometry: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.coordinates) { valueSerializer throws(SerializationError) in
             try valueSerializer.serialize(coordinates)
@@ -229,7 +229,7 @@ extension CoordinateFormat.CoordinateDescription: JSONDeserializable {
 }
 
 extension CoordinateFormat.CoordinateDescription: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         try serializer.serialize(coordinateLists)
     }
 }
@@ -242,7 +242,7 @@ extension CoordinateFormat.CoordinateDescription.Coordinate: JSONDeserializable 
 }
 
 extension CoordinateFormat.CoordinateDescription.Coordinate: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var arraySerializer = try serializer.beginArray(elementCount: 2)
         try arraySerializer.serialize(lat)
         try arraySerializer.serialize(long)

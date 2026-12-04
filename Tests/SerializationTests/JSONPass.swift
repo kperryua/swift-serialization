@@ -47,7 +47,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: "glossary", value: glossary)
             }
@@ -90,7 +90,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.title.stringValue, value: title)
                     try objectSerializer.serialize(key: CodingKeys.glossDiv.stringValue, value: glossDiv)
@@ -135,7 +135,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.title.stringValue, value: title)
                     try objectSerializer.serialize(key: CodingKeys.glossList.stringValue, value: glossList)
@@ -172,7 +172,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.glossEntry.stringValue, value: glossEntry)
                 }
@@ -239,7 +239,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.id.stringValue, value: id)
                     try objectSerializer.serialize(key: CodingKeys.sortAs.stringValue, value: sortAs)
@@ -289,7 +289,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.para.stringValue, value: para)
                     try objectSerializer.serialize(key: CodingKeys.glossSeeAlso.stringValue, value: glossSeeAlso)
@@ -325,7 +325,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: "menu", value: menu)
             }
@@ -369,7 +369,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "id", value: id)
                     try objectSerializer.serialize(key: "value", value: value)
@@ -403,7 +403,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "menuitem", value: menuitem)
                 }
@@ -441,7 +441,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "value", value: value)
                     try objectSerializer.serialize(key: "onclick", value: onclick)
@@ -477,7 +477,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: "widget", value: widget)
             }
@@ -521,7 +521,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "debug", value: debug)
                     try objectSerializer.serialize(key: "window", value: window)
@@ -572,7 +572,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "src", value: src)
                     try objectSerializer.serialize(key: "name", value: name)
@@ -638,7 +638,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "data", value: data)
                     try objectSerializer.serialize(key: "size", value: size)
@@ -688,7 +688,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "title", value: title)
                     try objectSerializer.serialize(key: "name", value: name)
@@ -730,7 +730,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: CodingKeys.webApp.stringValue, value: webApp)
             }
@@ -775,7 +775,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.servlet.stringValue, value: servlet)
                     try objectSerializer.serialize(key: CodingKeys.servletMapping.stringValue, value: servletMapping)
@@ -821,7 +821,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.servletName.stringValue, value: servletName)
                     try objectSerializer.serialize(key: CodingKeys.servletClass.stringValue, value: servletClass)
@@ -1113,7 +1113,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     if let configGlossaryInstallationAt = configGlossaryInstallationAt {
                         try objectSerializer.serialize(key: "configGlossaryInstallationAt", value: configGlossaryInstallationAt)
@@ -1327,7 +1327,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "cofaxCDS", value: cofaxCDS)
                     try objectSerializer.serialize(key: "cofaxEmail", value: cofaxEmail)
@@ -1370,7 +1370,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.taglibURI.stringValue, value: taglibURI)
                     try objectSerializer.serialize(key: CodingKeys.taglibLocation.stringValue, value: taglibLocation)
@@ -1410,7 +1410,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: CodingKeys.image.stringValue, value: image)
             }
@@ -1466,7 +1466,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.width.stringValue, value: width)
                     try objectSerializer.serialize(key: CodingKeys.height.stringValue, value: height)
@@ -1516,7 +1516,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.url.stringValue, value: url)
                     try objectSerializer.serialize(key: CodingKeys.height.stringValue, value: height)
@@ -1595,7 +1595,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: CodingKeys.precision.stringValue, value: precision)
                 try objectSerializer.serialize(key: CodingKeys.latitude.stringValue, value: latitude)
@@ -1649,7 +1649,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: "menu", value: menu)
             }
@@ -1683,7 +1683,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "header", value: header)
                     try objectSerializer.serialize(key: "items", value: items)
@@ -1718,7 +1718,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "id", value: id)
                     if let label = label {
@@ -1833,7 +1833,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeArray { sequenceSerializer throws(SerializationError) in
                 try sequenceSerializer.serialize(objects[ 0] as! String)
                 try sequenceSerializer.serialize(objects[ 1] as! [String:[String]])
@@ -2103,7 +2103,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.integer.stringValue, value: integer)
                     try objectSerializer.serialize(key: CodingKeys.real.stringValue, value: real)
@@ -2174,7 +2174,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: "query", value: query)
             }
@@ -2205,7 +2205,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "pages", value: pages)
                 }
@@ -2241,7 +2241,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.the80348.stringValue, value: the80348)
                 }
@@ -2285,7 +2285,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "pageid", value: pageid)
                     try objectSerializer.serialize(key: "ns", value: ns)
@@ -2327,7 +2327,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.lang.stringValue, value: lang)
                     try objectSerializer.serialize(key: CodingKeys.asterisk.stringValue, value: asterisk)
@@ -2421,7 +2421,7 @@ extension JSONPass {
             }
         }
 
-        func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
             try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                 try objectSerializer.serialize(key: CodingKeys.attached.stringValue, value: attached)
                 try objectSerializer.serialize(key: CodingKeys.klass.stringValue, value: klass)
@@ -2490,7 +2490,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.klass.stringValue, value: klass)
                     try objectSerializer.serialize(key: CodingKeys.inc.stringValue, value: inc)
@@ -2570,7 +2570,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: "mpid", value: mpid)
                     try objectSerializer.serialize(key: "type", value: type)
@@ -2654,7 +2654,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.id.stringValue, value: id)
                     try objectSerializer.serialize(key: CodingKeys.gid.stringValue, value: gid)
@@ -2749,7 +2749,7 @@ extension JSONPass {
                 }
             }
 
-            func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+            func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
                 try serializer.serializeDictionary { objectSerializer throws(SerializationError) in
                     try objectSerializer.serialize(key: CodingKeys.apiTimestamp.stringValue, value: apiTimestamp)
                     try objectSerializer.serialize(key: CodingKeys.attached.stringValue, value: attached)

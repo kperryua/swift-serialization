@@ -49,7 +49,7 @@ extension Indices: Encodable, Decodable {
 }
 
 extension Indices: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var arraySerializer = try serializer.beginArray(elementCount: 2)
         try arraySerializer.serialize(_0)
         try arraySerializer.serialize(_1)
@@ -106,7 +106,7 @@ extension IntString: JSONDeserializable {
 }
 
 extension IntString: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var serializer: Optional = serializer // Closures can't consume a captured parameter.
         try integer.withDecimalDescriptionSpan { span throws(SerializationError) in
             try serializer.take()!.serializeString(UTF8Span(unchecked: span, isKnownASCII: true))
@@ -167,7 +167,7 @@ extension Twitter: JSONDeserializable {
 }
 
 extension Twitter: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.statuses, value: statuses)
         try dictSerializer.serialize(field: Field.search_metadata, value: search_metadata)
@@ -570,7 +570,7 @@ extension Status: JSONDeserializable {
 
 extension Status: JSONSerializable {
     
-    func serialize(to dictionary: inout JSONDirectSerializer.DictionarySerializer) throws(SerializationError) {
+    func serialize<D: JSONDictionarySerializer & ~Copyable & ~Escapable>(to dictionary: inout D) throws(SerializationError) {
         try dictionary.serialize(field: Field.metadata, value: metadata)
         try dictionary.serialize(field: Field.created_at, value: created_at)
         try dictionary.serialize(field: Field.id, value: id)
@@ -594,7 +594,7 @@ extension Status: JSONSerializable {
         try dictionary.serialize(field: Field.lang, value: lang)
     }
     
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try self.serialize(to: &dictSerializer)
         try dictSerializer.finish()
@@ -659,7 +659,7 @@ extension Metadata: JSONDeserializable {
 }
 
 extension Metadata: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.result_type, value: result_type)
         try dictSerializer.serialize(field: Field.iso_language_code, value: iso_language_code)
@@ -1166,7 +1166,7 @@ extension User: JSONDeserializable {
 
 
 extension User: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.id, value: id)
         try dictSerializer.serialize(field: Field.id_str, value: id_str)
@@ -1268,7 +1268,7 @@ extension UserEntities: JSONDeserializable {
 }
 
 extension UserEntities: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.url, value: url)
         try dictSerializer.serialize(field: Field.description, value: description)
@@ -1327,7 +1327,7 @@ extension UserUrl: JSONDeserializable {
 }
 
 extension UserUrl: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.urls, value: urls)
         try dictSerializer.finish()
@@ -1405,7 +1405,7 @@ extension Url: JSONDeserializable {
 }
 
 extension Url: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.url, value: url)
         try dictSerializer.serialize(field: Field.expanded_url, value: expanded_url)
@@ -1465,7 +1465,7 @@ extension UserEntitiesDescription: JSONDeserializable {
 }
 
 extension UserEntitiesDescription: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.urls, value: urls)
         try dictSerializer.finish()
@@ -1616,7 +1616,7 @@ extension StatusEntities: JSONDeserializable {
 }
 
 extension StatusEntities: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.hashtags, value: hashtags)
         try dictSerializer.serialize(field: Field.symbols, value: symbols)
@@ -1685,7 +1685,7 @@ extension Hashtag: JSONDeserializable {
 }
 
 extension Hashtag: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.text, value: text)
         try dictSerializer.serialize(field: Field.indices, value: indices)
@@ -1771,7 +1771,7 @@ extension UserMention: JSONDeserializable {
 }
 
 extension UserMention: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.screen_name, value: screen_name)
         try dictSerializer.serialize(field: Field.name, value: name)
@@ -1998,7 +1998,7 @@ extension Media: JSONDeserializable {
 }
 
 extension Media: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.id) { ve throws(SerializationError) in try ve.serialize(id) }
         try dictSerializer.serialize(field: Field.id_str) { ve throws(SerializationError) in try ve.serialize(id_str) }
@@ -2084,7 +2084,7 @@ extension Sizes: JSONDeserializable {
 }
 
 extension Sizes: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary(pairCount: 4)
         try dictSerializer.serialize(field: Field.medium) { ve throws(SerializationError) in try ve.serialize(medium) }
         try dictSerializer.serialize(field: Field.small) { ve throws(SerializationError) in try ve.serialize(small) }
@@ -2214,7 +2214,7 @@ extension Size: JSONDeserializable {
 }
 
 extension Size: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary(pairCount: 3)
         try dictSerializer.serialize(field: Field.h) { ve throws(SerializationError) in try ve.serialize(h) }
         try dictSerializer.serialize(field: Field.w) { ve throws(SerializationError) in try ve.serialize(w) }
@@ -2269,7 +2269,7 @@ extension Resize: JSONDeserializable {
 }
 
 extension Resize: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         switch self {
         case .fit: try serializer.serialize("fit")
         case .crop: try serializer.serialize("crop")
@@ -2380,7 +2380,7 @@ extension SearchMetadata: JSONDeserializable {
 }
 
 extension SearchMetadata: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.completed_in) { ve throws(SerializationError) in try ve.serialize(completed_in) }
         try dictSerializer.serialize(field: Field.max_id) { ve throws(SerializationError) in try ve.serialize(max_id) }
@@ -2459,7 +2459,7 @@ extension LanguageCode: JSONDeserializable {
 }
 
 extension LanguageCode: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         let str = switch self {
         case .zh_cn: "zh-cn"
         case .en: "en"
@@ -2513,7 +2513,7 @@ extension ResultType: JSONDeserializable {
 }
 
 extension ResultType: JSONSerializable {
-    public func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    public func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         try serializer.serialize("recent")
     }
 }

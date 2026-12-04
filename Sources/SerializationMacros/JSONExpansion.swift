@@ -30,7 +30,7 @@ struct JSONSerializationExpanion: SerializationExpansion {
     let deserializerType = "some JSONDeserializerProtocol & ~Copyable & ~Escapable"
     let structDeserializerType = "some JSONDictionaryDeserializer & ~Copyable & ~Escapable"
 
-    let serializerType = "JSONDirectSerializer"
+    let serializerType = "some JSONSerializerProtocol & ~Copyable & ~Escapable"
 
     func withType(_ type: SerializationExpansionType) -> Self { .init(type: type, accessLevel: accessLevel) }
 }

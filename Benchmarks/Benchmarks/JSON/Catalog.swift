@@ -206,7 +206,7 @@ extension Catalog: JSONDeserializable {
 }
 
 extension Catalog: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.areaNames) { ve throws(SerializationError) in try ve.serialize(areaNames) }
         try dictSerializer.serialize(field: Field.audienceSubCategoryNames) { ve throws(SerializationError) in try ve.serialize(audienceSubCategoryNames) }
@@ -368,7 +368,7 @@ extension Catalog.Event: JSONDeserializable {
 }
 
 extension Catalog.Event: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.description) { ve throws(SerializationError) in try ve.serialize(description) }
         try dictSerializer.serialize(field: Field.id) { ve throws(SerializationError) in try ve.serialize(id) }
@@ -535,7 +535,7 @@ extension Catalog.Performance: JSONDeserializable {
 }
 
 extension Catalog.Performance: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.eventId) { ve throws(SerializationError) in try ve.serialize(eventId) }
         try dictSerializer.serialize(field: Field.id) { ve throws(SerializationError) in try ve.serialize(id) }
@@ -591,7 +591,7 @@ extension Catalog.Performance.SeatCategory: JSONDeserializable {
 }
 
 extension Catalog.Performance.SeatCategory: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.seatCategoryId) { ve throws(SerializationError) in try ve.serialize(seatCategoryId) }
         try dictSerializer.serialize(field: Field.areas) { ve throws(SerializationError) in try ve.serialize(areas) }
@@ -640,7 +640,7 @@ extension Catalog.Performance.SeatArea: JSONDeserializable {
 }
 
 extension Catalog.Performance.SeatArea: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary()
         try dictSerializer.serialize(field: Field.areaId) { ve throws(SerializationError) in try ve.serialize(areaId) }
         try dictSerializer.serialize(field: Field.blockIds) { ve throws(SerializationError) in try ve.serialize(blockIds) }
@@ -754,7 +754,7 @@ extension Catalog.Performance.Price: JSONDeserializable {
 
 }
 extension Catalog.Performance.Price: JSONSerializable {
-    func serialize(to serializer: consuming JSONDirectSerializer) throws(SerializationError) {
+    func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary(pairCount: 3)
         try dictSerializer.serialize(field: Field.amount) { ve throws(SerializationError) in try ve.serialize(amount) }
         try dictSerializer.serialize(field: Field.audienceSubCategoryId) { ve throws(SerializationError) in try ve.serialize(audienceSubCategoryId) }
