@@ -83,7 +83,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         init(elements: some Sequence<(key: String, value: JSONPrimitive)>, options: Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
             // Check depth limit before creating container
             guard depth < JSONPrimitiveDeserializer.maximumRecursionDepth else {
-                throw DeserializationError(kind: .dataCorrupted, debugDescription: "Too many nested arrays or dictionaries")
+                throw .dataCorrupted(message: "Too many nested arrays or dictionaries")
             }
             
             // TODO: I'm not exactly convinced this is right. We're hiding duplicate fields from the client that they would have seen with the parser variant.
@@ -97,7 +97,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         init(dictionary: OrderedDictionary<String, JSONPrimitive>, options: Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
             // Check depth limit before creating container
             guard depth < JSONPrimitiveDeserializer.maximumRecursionDepth else {
-                throw DeserializationError(kind: .dataCorrupted, debugDescription: "Too many nested arrays or dictionaries")
+                throw .dataCorrupted(message: "Too many nested arrays or dictionaries")
             }
             
             self.dictionary = dictionary
@@ -204,7 +204,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         init(array: [JSONPrimitive], options: JSONDeserializer.Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
             // Check depth limit before creating container
             guard depth < JSONPrimitiveDeserializer.maximumRecursionDepth else {
-                throw DeserializationError(kind: .dataCorrupted, debugDescription: "Too many nested arrays or dictionaries")
+                throw .dataCorrupted(message: "Too many nested arrays or dictionaries")
             }
             
             self.array = array
@@ -252,14 +252,14 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
 extension JSONPrimitiveDeserializer {
     public func deserialize(_: Bool.Type) throws(DeserializationError) -> Bool {
         guard case let .bool(bool) = value else {
-            throw value.typeMismatchError(expectedType: Bool.self, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Bool", at: self.structurePath)
         }
         return bool
     }
     
     public func deserialize(_ hint: Int.Type) throws(DeserializationError) -> Int {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Int", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -270,7 +270,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Int8.Type) throws(DeserializationError) -> Int8 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Int8", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -281,7 +281,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Int16.Type) throws(DeserializationError) -> Int16 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Int16", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -292,7 +292,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Int32.Type) throws(DeserializationError) -> Int32 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Int32", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -303,7 +303,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Int64.Type) throws(DeserializationError) -> Int64 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Int64", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -314,7 +314,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: UInt.Type) throws(DeserializationError) -> UInt {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "UInt", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -325,7 +325,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: UInt8.Type) throws(DeserializationError) -> UInt8 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "UInt8", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -336,7 +336,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: UInt16.Type) throws(DeserializationError) -> UInt16 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "UInt16", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -347,7 +347,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: UInt32.Type) throws(DeserializationError) -> UInt32 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "UInt32", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -358,7 +358,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: UInt64.Type) throws(DeserializationError) -> UInt64 {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "UInt64", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -369,7 +369,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Float.Type) throws(DeserializationError) -> Float {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Float", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -380,7 +380,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_ hint: Double.Type) throws(DeserializationError) -> Double {
         guard case let .number(number) = value else {
-            throw value.typeMismatchError(expectedType: hint, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "Double", at: self.structurePath)
         }
         do {
             return try number[hint]
@@ -391,7 +391,7 @@ extension JSONPrimitiveDeserializer {
     
     public func deserialize(_: String.Type) throws(DeserializationError) -> String {
         guard case let .string(string) = value else {
-            throw value.typeMismatchError(expectedType: String.self, at: self.structurePath)
+            throw value.typeMismatchError(expectedTypeDescription: "String", at: self.structurePath)
         }
         return string
     }
@@ -614,26 +614,14 @@ public struct JSONIntermediateKeyValueStorage {
 
 extension JSONPrimitive {
     @usableFromInline
-    func typeMismatchError<T>(expectedType: T.Type, at path: StructurePath) -> DeserializationError {
-        switch self {
-        case .array(let array): DeserializationError.typeMismatch(expectedType: expectedType, actualValue: array, at: path)
-        case .dictionary(let dict): DeserializationError.typeMismatch(expectedType: expectedType, actualValue: dict, at: path)
-        case .bool(let bool): DeserializationError.typeMismatch(expectedType: expectedType, actualValue: bool, at: path)
-        case .number(let number): DeserializationError.typeMismatch(expectedTypeDescription: "\(expectedType)", actualValueDescription: number.extendedPrecisionRepresentation)
-        case .string(let string): DeserializationError.typeMismatch(expectedTypeDescription: "\(expectedType)", actualValueDescription: "\"\(string)\"")
-        case .null: DeserializationError.typeMismatch(expectedTypeDescription: "\(expectedType)", actualValueDescription: "null")
-        }
-    }
-    
-    @usableFromInline
     func typeMismatchError(expectedTypeDescription: String, at path: StructurePath) -> DeserializationError {
         switch self {
-        case .array(let array): DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: "\(array)", at: path)
-        case .dictionary(let dict): DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: "\(dict)", at: path)
-        case .bool(let bool): DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: bool.description, at: path)
-        case .number(let number): DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: number.extendedPrecisionRepresentation)
-        case .string(let string): DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: "\"\(string)\"")
-        case .null: DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: "null")
+        case .array(let array): .typeMismatch(expected: expectedTypeDescription, found: "\(array)", at: path)
+        case .dictionary(let dict): .typeMismatch(expected: expectedTypeDescription, found: "\(dict)", at: path)
+        case .bool(let bool): .typeMismatch(expected: expectedTypeDescription, found: bool.description, at: path)
+        case .number(let number): .typeMismatch(expected: expectedTypeDescription, found: number.extendedPrecisionRepresentation, at: path)
+        case .string(let string): .typeMismatch(expected: expectedTypeDescription, found: "\"\(string)\"", at: path)
+        case .null: .typeMismatch(expected: expectedTypeDescription, found: "null", at: path)
         }
     }
 }

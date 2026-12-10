@@ -701,7 +701,7 @@ private func makeSingleFormatFieldsEnum(
         }
         let fieldForKeyCases = fieldForKeyCasesList.joined(separator: "\n")
 
-        let defaultCase = includesUnknown ? ".unknown" : "throw DeserializationError.unknownKey(key)"
+        let defaultCase = includesUnknown ? ".unknown" : "throw .unknownKey(key)"
 
         decl = """
         extension \(typeName) {
@@ -991,7 +991,7 @@ func makeDeserializableExtension(
             guardAndReturn = "return \(typeName)(\(args))"
         } else {
             let requiredFieldGuards = requiredProperties.map {
-                "guard let \($0.name) else { throw DeserializationError.dataCorrupted(debugDescription: \"Missing required field '\($0.key)'\") }"
+                "guard let \($0.name) else { throw .dataCorrupted(message: \"Missing required field '\($0.key)'\") }"
             }.joined(separator: "\n")
             let args = properties.map { prop -> String in
                 if let defaultExpr = prop.defaultExpr {
@@ -1119,7 +1119,7 @@ private func makeSingleFormatEnumFields(
             switch UTF8SpanComparator(key) {
             \(raw: fieldForKeyCases)
             default:
-                throw DeserializationError.unknownKey(key)
+                throw .unknownKey(key)
             }
         }\(raw: perCaseSection)
         }
@@ -1189,7 +1189,7 @@ private func makeBaseEnumFields(
         switch comparator {
         \(raw: fieldForKeyCases)
         default:
-            throw DeserializationError.unknownKey(key)
+            throw .unknownKey(key)
         }
     }\(raw: perCaseSection)
     }
@@ -1235,7 +1235,7 @@ private func generateBasePerCaseFieldEnums(
             switch comparator {
             \(fieldForKeyCases)
             default:
-                throw DeserializationError.unknownKey(key)
+                throw .unknownKey(key)
             }
         }
         }
@@ -1346,7 +1346,7 @@ private func generatePerCaseFieldEnums(
                     }
                     try deserializer.finish()
                     guard \(guardLetNames) else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return .\(enumCase.name)(\(args))
                 }
@@ -1375,7 +1375,7 @@ private func generatePerCaseFieldEnums(
                     switch UTF8SpanComparator(key) {
                     \(fieldForKeyCases)
                     default:
-                        throw DeserializationError.unknownKey(key)
+                        throw .unknownKey(key)
                     }
                 }\(deserializeSection)
             }
@@ -1446,7 +1446,7 @@ private func generatePerCaseFieldWrapperStructs(
                     }
                     try deserializer.finish()
                     guard \(guardLetNames) else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return .\(enumCase.name)(\(args))
                 }
@@ -1583,7 +1583,7 @@ func makeEnumDeserializableExtension(
         mainDecl = """
         extension \(typeName): \(raw: expansion.deserializableProtocolName) {
             \(raw: accessLevelPrefix)static func deserialize(from deserializer: consuming \(raw: expansion.deserializerType)) throws(DeserializationError) -> \(typeName) {
-                throw DeserializationError.dataCorrupted(debugDescription: "Cannot deserialize empty enum")
+                throw .dataCorrupted(message: "Cannot deserialize empty enum")
             }
         }
         """

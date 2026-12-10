@@ -164,7 +164,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let name, let age else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return SimpleStruct(name: name, age: age)
             }
@@ -197,7 +197,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let person, let metadata else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return NestedStruct(person: person, metadata: metadata)
             }
@@ -359,7 +359,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let street, let city, let state, let zipCode, let country else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return Address(street: street, city: city, state: state, zipCode: zipCode, country: country)
             }
@@ -419,7 +419,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let name, let email else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return Person(name: name, email: email, website: website)
             }
@@ -483,7 +483,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let name, let email, let id else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return Employee(name: name, email: email, website: website, id: id)
             }
@@ -537,7 +537,7 @@ struct JSONSerializationDeserializationTests {
                 }
                 
                 guard let address, let employees else {
-                    throw DeserializationError(kind: .dataCorrupted)
+                    throw .dataCorrupted()
                 }
                 return Company(address: address, employees: employees)
             }
@@ -590,7 +590,7 @@ struct JSONSerializationDeserializationTests {
             let deserializedValues = try deserializer.deserialize([Int].self)
             let expectedValues = [4, 8, 15, 16, 23, 42]
             guard deserializedValues == expectedValues else {
-                throw DeserializationError(kind: .dataCorrupted)
+                throw .dataCorrupted()
             }
             return Numbers()
         }
@@ -646,7 +646,7 @@ struct JSONSerializationDeserializationTests {
         static func deserialize(from deserializer: consuming some JSONDeserializerProtocol & ~Copyable & ~Escapable) throws(DeserializationError) -> FloatNaNPlaceholder {
             let float = try deserializer.deserialize(Float.self)
             if !float.isNaN {
-                throw DeserializationError(kind: .dataCorrupted)
+                throw .dataCorrupted()
             }
             return FloatNaNPlaceholder()
         }
@@ -666,7 +666,7 @@ struct JSONSerializationDeserializationTests {
         static func deserialize(from deserializer: consuming some JSONDeserializerProtocol & ~Copyable & ~Escapable) throws(DeserializationError) -> DoubleNaNPlaceholder {
             let double = try deserializer.deserialize(Double.self)
             if !double.isNaN {
-                throw DeserializationError(kind: .dataCorrupted)
+                throw .dataCorrupted()
             }
             return DoubleNaNPlaceholder()
         }
@@ -872,7 +872,7 @@ struct JSONSerializationDeserializationTests {
                     }
                     
                     guard let integers, let doubles, let strings else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Arrays(integers: integers, doubles: doubles, strings: strings)
                 }
@@ -1113,7 +1113,7 @@ struct JSONSerializationDeserializationTests {
         }
     }
     
-    func _checkExpectedThrownDataCorruptionUnderlyingError(contains substring: String, sourceLocation: SourceLocation = #_sourceLocation, closure: () throws -> Void) {
+    func _checkExpectedThrownDataCorruptionDebugDescription(contains substring: String, sourceLocation: SourceLocation = #_sourceLocation, closure: () throws -> Void) {
         do {
             try closure()
             Issue.record("Expected failure containing string: \"\(substring)\"", sourceLocation: sourceLocation)
@@ -1129,15 +1129,15 @@ struct JSONSerializationDeserializationTests {
     }
     
     @Test func topLevelFragmentsWithGarbage() {
-        _checkExpectedThrownDataCorruptionUnderlyingError(contains: "Unexpected character") {
+        _checkExpectedThrownDataCorruptionDebugDescription(contains: "Unexpected character") {
             let _ = try JSONDeserializer().deserialize(Bool.self, from: "tru_".data(using: .utf8)!)
             //            let _ = try json5Deserializer.deserialize(Bool.self, from: "tru_".data(using: .utf8)!)
         }
-        _checkExpectedThrownDataCorruptionUnderlyingError(contains: "Unexpected character") {
+        _checkExpectedThrownDataCorruptionDebugDescription(contains: "Unexpected character") {
             let _ = try JSONDeserializer().deserialize(Bool.self, from: "fals_".data(using: .utf8)!)
             //            let _ = try json5Deserializer.deserialize(Bool.self, from: "fals_".data(using: .utf8)!)
         }
-        _checkExpectedThrownDataCorruptionUnderlyingError(contains: "Unexpected character") {
+        _checkExpectedThrownDataCorruptionDebugDescription(contains: "Unexpected character") {
             let _ = try JSONDeserializer().deserialize(Bool?.self, from: "nul_".data(using: .utf8)!)
             //            let _ = try json5Deserializer.deserialize(Bool?.self, from: "nul_".data(using: .utf8)!)
         }
@@ -1252,7 +1252,7 @@ struct JSONSerializationDeserializationTests {
                     switch UTF8SpanComparator(key) {
                     case "x": .x
                     case "y": .y
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
             }
@@ -1271,7 +1271,7 @@ struct JSONSerializationDeserializationTests {
                     }
 
                     guard let x, let y else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Ordered(x: x, y: y)
                 }
@@ -1298,7 +1298,7 @@ struct JSONSerializationDeserializationTests {
                     switch UTF8SpanComparator(key) {
                     case "a": .a
                     case "b": .b
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
 
@@ -1327,7 +1327,7 @@ struct JSONSerializationDeserializationTests {
                     }
 
                     guard let a, let b else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return FieldBased(a: a, b: b)
                 }
@@ -1484,7 +1484,7 @@ struct JSONSerializationDeserializationTests {
                     }
                     
                     guard let floats, let doubles else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Numbers(floats: floats, doubles: doubles)
                 }
@@ -1600,7 +1600,7 @@ struct JSONSerializationDeserializationTests {
                     }
                     
                     guard let doubles, let fullNumbers else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Numbers(doubles: doubles, fullNumbers: fullNumbers)
                 }
@@ -1799,7 +1799,7 @@ struct JSONSerializationDeserializationTests {
                     }
                     
                     guard let key else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Example(key: key)
                 }
@@ -1918,7 +1918,7 @@ struct JSONSerializationDeserializationTests {
                     }
                     
                     guard let key else {
-                        throw DeserializationError(kind: .dataCorrupted)
+                        throw .dataCorrupted()
                     }
                     return Test(key: key)
                 }
@@ -1929,7 +1929,7 @@ struct JSONSerializationDeserializationTests {
         #expect {
             _ = try JSONDeserializer().deserialize(Test.self, from: input)
         } throws: {
-            return ($0 as! DeserializationError).debugDescription.contains("Type mismatch: expected string")
+            return ($0 as! DeserializationError).debugDescription.contains("type mismatch: expected string")
         }
     }
     

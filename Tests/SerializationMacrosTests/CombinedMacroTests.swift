@@ -119,10 +119,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -173,10 +173,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -280,10 +280,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -334,10 +334,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -455,10 +455,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let value else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'value'")
+                        throw .dataCorrupted(message: "Missing required field 'value'")
                     }
                     return Item(name: name, value: value)
                 }
@@ -574,10 +574,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let value else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'value'")
+                        throw .dataCorrupted(message: "Missing required field 'value'")
                     }
                     return Item(name: name, value: value)
                 }
@@ -728,10 +728,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let publishDate else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'date_published'")
+                        throw .dataCorrupted(message: "Missing required field 'date_published'")
                     }
                     guard let title else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'title'")
+                        throw .dataCorrupted(message: "Missing required field 'title'")
                     }
                     return Post(publishDate: publishDate, title: title)
                 }
@@ -782,10 +782,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let publishDate else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'date_published'")
+                        throw .dataCorrupted(message: "Missing required field 'date_published'")
                     }
                     guard let title else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'title'")
+                        throw .dataCorrupted(message: "Missing required field 'title'")
                     }
                     return Post(publishDate: publishDate, title: title)
                 }
@@ -835,7 +835,7 @@ struct CombinedMacroTests {
                         case "south":
                             .south
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -979,7 +979,7 @@ struct CombinedMacroTests {
                         case "point":
                             .point
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -1000,7 +1000,7 @@ struct CombinedMacroTests {
                             case "radius":
                                 .radius
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
                     }
@@ -1050,7 +1050,7 @@ struct CombinedMacroTests {
                             }
                             try deserializer.finish()
                             guard let radius else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .circle(radius: radius)
                         }
@@ -1130,7 +1130,7 @@ struct CombinedMacroTests {
                             }
                             try deserializer.finish()
                             guard let radius else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .circle(radius: radius)
                         }
@@ -1268,10 +1268,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let timestamp else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'timestamp'")
+                        throw .dataCorrupted(message: "Missing required field 'timestamp'")
                     }
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Event(timestamp: timestamp, name: name)
                 }
@@ -1324,10 +1324,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let timestamp else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'timestamp'")
+                        throw .dataCorrupted(message: "Missing required field 'timestamp'")
                     }
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Event(timestamp: timestamp, name: name)
                 }
@@ -1421,7 +1421,7 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let events else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'events'")
+                        throw .dataCorrupted(message: "Missing required field 'events'")
                     }
                     return Schedule(events: events)
                 }
@@ -1470,7 +1470,7 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let events else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'events'")
+                        throw .dataCorrupted(message: "Missing required field 'events'")
                     }
                     return Schedule(events: events)
                 }
@@ -1554,10 +1554,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -1639,10 +1639,10 @@ struct CombinedMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }

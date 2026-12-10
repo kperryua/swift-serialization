@@ -86,7 +86,7 @@ struct SerializationTests {
                     switch UTF8SpanComparator(key) {
                     case "name": .name
                     case "address": .address
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -122,7 +122,7 @@ struct SerializationTests {
                     }
                     
                     guard let name, let address else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return Person(name: name, address: address)
                 }
@@ -202,7 +202,7 @@ struct SerializationTests {
                     }
                     
                     guard let title, let author, let metadata, let comments else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return BlogPost(title: title, author: author, metadata: metadata, comments: comments)
                 }
@@ -271,7 +271,7 @@ struct SerializationTests {
                     }
                     
                     guard let user, let scores, let settings else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return Report(user: user, scores: scores, settings: settings)
                 }
@@ -327,7 +327,7 @@ struct SerializationTests {
                             default: return // SKip unknown.
                             }
                         }
-                        guard let city, let state else { throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields") }
+                        guard let city, let state else { throw .dataCorrupted(message: "Missing required fields") }
                         return Person.Address(city: city, state: state)
                     }
                 }
@@ -352,7 +352,7 @@ struct SerializationTests {
                         // Stop if we've parsed only the fields needed for this type.
                         return requiredFieldsSeen == requiredFields && intermediateStorage.isEmpty
                     }
-                    guard let name else { throw DeserializationError.dataCorrupted(debugDescription: "Missing 'name' field") }
+                    guard let name else { throw .dataCorrupted(message: "Missing 'name' field") }
                     
                     let address: Address
                     if requiredFields == requiredFieldsSeen, intermediateStorage.isEmpty {
@@ -401,7 +401,7 @@ struct SerializationTests {
                     case "_0": ._0
                     case "_1": ._1
                     case "_2": ._2
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -425,7 +425,7 @@ struct SerializationTests {
                     case "first": .first
                     case "_1": ._1
                     case "_2": ._2
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -449,7 +449,7 @@ struct SerializationTests {
                     case "first": .first
                     case "second": .second
                     case "third": .third
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -469,7 +469,7 @@ struct SerializationTests {
                 static func field(for key: UTF8Span) throws(DeserializationError) -> Self {
                     switch UTF8SpanComparator(key) {
                     case "_0": ._0
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -493,7 +493,7 @@ struct SerializationTests {
                     case "someTagged": .someTagged
                     case "allTagged": .allTagged
                     case "singleUntagged": .singleUntagged
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -523,7 +523,7 @@ struct SerializationTests {
                     }
                 }
                 guard let _0, let _1, let _2 else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                    throw .dataCorrupted(message: "Missing required fields")
                 }
                 return .allUntagged(_0, _1, _2)
             }
@@ -543,7 +543,7 @@ struct SerializationTests {
                     }
                 }
                 guard let first, let _1, let _2 else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                    throw .dataCorrupted(message: "Missing required fields")
                 }
                 return .someTagged(first: first, _1, _2)
             }
@@ -563,7 +563,7 @@ struct SerializationTests {
                     }
                 }
                 guard let first, let second, let third else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                    throw .dataCorrupted(message: "Missing required fields")
                 }
                 return .allTagged(first: first, second: second, third: third)
             }
@@ -579,7 +579,7 @@ struct SerializationTests {
                     }
                 }
                 guard let _0 else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                    throw .dataCorrupted(message: "Missing required fields")
                 }
                 return .singleUntagged(_0)
             }
@@ -632,7 +632,7 @@ struct SerializationTests {
                     case "one": .one
                     case "two": .two
                     case "three": .three
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
                 
@@ -697,11 +697,11 @@ struct SerializationTests {
                 try deserializer.deserializeStruct { structDeserializer throws(DeserializationError) in
                     var label: String?
                     try structDeserializer.deserializeEachKeyAndValue { key, valueDeserializer throws(DeserializationError) in
-                        guard key == "label" else { throw DeserializationError.unknownKey(key.utf8Span) }
+                        guard key == "label" else { throw .unknownKey(key.utf8Span) }
                         label = try valueDeserializer.deserialize(String.self)
                         return ()
                     }
-                    guard let label else { throw DeserializationError.dataCorrupted(debugDescription: "Missing enum associated values") }
+                    guard let label else { throw .dataCorrupted(message: "Missing enum associated values") }
                     return .foo(label: label)
                 }
             }
@@ -710,11 +710,11 @@ struct SerializationTests {
                 try deserializer.deserializeStruct { structDeserializer throws(DeserializationError) in
                     var other: String?
                     try structDeserializer.deserializeEachKeyAndValue { key, valueDeserializer throws(DeserializationError) in
-                        guard key == "other" else { throw DeserializationError.unknownKey(key.utf8Span) }
+                        guard key == "other" else { throw .unknownKey(key.utf8Span) }
                         other = try valueDeserializer.deserialize(String.self)
                         return ()
                     }
-                    guard let other else { throw DeserializationError.dataCorrupted(debugDescription: "Missing enum associated values") }
+                    guard let other else { throw .dataCorrupted(message: "Missing enum associated values") }
                     return .bar(other: other)
                 }
             }
@@ -735,7 +735,7 @@ struct SerializationTests {
                         }
                     }
                     guard let deserializedCase else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing enum case")
+                        throw .dataCorrupted(message: "Missing enum case")
                     }
                     let unknownError = DeserializationError.unknownKey(deserializedCase.utf8Span)
                     // TODO: It'd be nice to figure out how to encapsulate this.
@@ -853,7 +853,7 @@ struct SerializationTests {
                     }
                     
                     guard let name, let address else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                        throw .dataCorrupted(message: "Missing required fields")
                     }
                     return PersonCommon(name: name, address: address)
                 }
@@ -1391,7 +1391,7 @@ struct SerializationTests {
                         return false
                     }
                     
-                    guard let count, let suffixedStrings else { throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields") }
+                    guard let count, let suffixedStrings else { throw .dataCorrupted(message: "Missing required fields") }
                     return .init(count: count, suffixedStrings: suffixedStrings)
                 }
             }
@@ -1476,7 +1476,7 @@ struct SerializationTests {
                         switch key {
                         case "array": array = try valueDeserializer.deserialize([Double].self)
                         case "old": old = try valueDeserializer.deserialize(OldCodable.self)
-                        default: throw DeserializationError.unknownKey(key.utf8Span)
+                        default: throw .unknownKey(key.utf8Span)
                         }
                     }
                     return .init(array: array!, old: old!)

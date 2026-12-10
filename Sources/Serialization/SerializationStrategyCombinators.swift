@@ -208,7 +208,7 @@ public struct LosslessStringSerializationStrategy<Value: LosslessStringConvertib
     public func deserialize(from deserializer: consuming some (CommonDeserializer & ~Copyable & ~Escapable)) throws(DeserializationError) -> Value {
         let string = try deserializer.deserialize(String.self)
         guard let value = Value(string) else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Failed to convert '\(string)' to \(Value.self) via LosslessStringConvertible")
+            throw .dataCorrupted(message: "Failed to convert '\(string)' to \(Value.self) via LosslessStringConvertible")
         }
         return value
     }

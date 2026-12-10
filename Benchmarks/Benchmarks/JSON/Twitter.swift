@@ -73,7 +73,7 @@ extension IntString: Codable {
         let container = try decoder.singleValueContainer()
         let string = try container.decode(String.self)
         guard let i = T(string) else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Bad integer string")
+            throw DeserializationError.dataCorrupted(message: "Bad integer string")
         }
         self.integer = i
     }
@@ -141,7 +141,7 @@ extension Twitter: JSONDeserializable {
             switch UTF8SpanComparator(key) {
             case "statuses": .statuses
             case "search_metadata": .search_metadata
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -159,7 +159,7 @@ extension Twitter: JSONDeserializable {
                 }
             }
             guard let statuses, let search_metadata else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Twitter(statuses: statuses, search_metadata: search_metadata)
         }
@@ -388,7 +388,7 @@ extension Status: JSONDeserializable {
                 }
             }
             guard let id, let id_str, let lang, let text, let source, let metadata, let user, let created_at, let retweet_count, let favorite_count, let entities, let truncated, let favorited, let retweeted else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Status(metadata: metadata, created_at: created_at, id: id, id_str: id_str, text: text, source: source, truncated: truncated, in_reply_to_status_id: in_reply_to_status_id, in_reply_to_status_id_str: in_reply_to_status_id_str, in_reply_to_user_id: in_reply_to_user_id, in_reply_to_user_id_str: in_reply_to_user_id_str, in_reply_to_screen_name: in_reply_to_screen_name, user: user, retweeted_status: retweeted_status, retweet_count: retweet_count, favorite_count: favorite_count, entities: entities, favorited: favorited, retweeted: retweeted, possibly_sensitive: possibly_sensitive, lang: lang)
         }
@@ -454,7 +454,7 @@ extension Status: JSONDeserializable {
         struct NullMatcher: JSONDeserializable {
             static func deserialize<D: JSONDeserializerProtocol & ~Copyable & ~Escapable>(from deserializer: consuming D) throws(DeserializationError) -> Self {
                 guard try deserializer.deserializeNil() else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Expected null")
+                    throw .dataCorrupted(message: "Expected null")
                 }
                 return .init()
             }
@@ -553,7 +553,7 @@ extension Status: JSONDeserializable {
         
         consuming func build() throws(DeserializationError) -> Status {
             guard let id, let id_str, let lang, let text, let source, let metadata, let user, let created_at, let retweet_count, let favorite_count, let entities, let truncated, let favorited, let retweeted else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Status(metadata: metadata.take(), created_at: created_at.take(), id: id, id_str: id_str, text: text.take(), source: source.take(), truncated: truncated, in_reply_to_status_id: in_reply_to_status_id, in_reply_to_status_id_str: in_reply_to_status_id_str, in_reply_to_user_id: in_reply_to_user_id, in_reply_to_user_id_str: in_reply_to_user_id_str, in_reply_to_screen_name: in_reply_to_screen_name?.take(), user: user.take(), retweeted_status: retweeted_status?.take(), retweet_count: retweet_count, favorite_count: favorite_count, entities: entities.take(), favorited: favorited, retweeted: retweeted, possibly_sensitive: possibly_sensitive, lang: lang)
         }
@@ -651,7 +651,7 @@ extension Metadata: JSONDeserializable {
                 }
             }
             guard let result_type, let iso_language_code else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Metadata(result_type: result_type, iso_language_code: iso_language_code)
         }
@@ -986,7 +986,7 @@ extension User: JSONDeserializable {
 
             }
             guard let created_at, let default_profile, let description, let favourites_count, let followers_count, let friends_count, let id, let id_str, let lang, let name, let profile_background_color, let profile_background_image_url, let profile_use_background_image, let screen_name, let statuses_count, let verified, let entities, let protected, let listed_count, let contributors_enabled, let profile_link_color, let profile_background_image_url_https, let default_profile_image, let follow_request_sent, let notifications, let following, let profile_text_color, let profile_sidebar_fill_color, let profile_sidebar_border_color, let profile_image_url_https, let profile_background_tile, let profile_image_url, let is_translation_enabled, let is_translator, let geo_enabled, let location else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return User(id: id, id_str: id_str, name: name, screen_name: screen_name, location: location, description: description, url: url, entities: entities, protected: protected, followers_count: followers_count, friends_count: friends_count, listed_count: listed_count, created_at: created_at, favourites_count: favourites_count, utc_offset: utc_offset, time_zone: time_zone, geo_enabled: geo_enabled, verified: verified, statuses_count: statuses_count, lang: lang, contributors_enabled: contributors_enabled, is_translator: is_translator, is_translation_enabled: is_translation_enabled, profile_background_color: profile_background_color, profile_background_image_url: profile_background_image_url, profile_background_image_url_https: profile_background_image_url_https, profile_background_tile: profile_background_tile, profile_image_url: profile_image_url, profile_image_url_https: profile_image_url_https, profile_banner_url: profile_banner_url, profile_link_color: profile_link_color, profile_sidebar_border_color: profile_sidebar_border_color, profile_sidebar_fill_color: profile_sidebar_fill_color, profile_text_color: profile_text_color, profile_use_background_image: profile_use_background_image, default_profile: default_profile, default_profile_image: default_profile_image, following: following, follow_request_sent: follow_request_sent, notifications: notifications)
         }
@@ -1148,7 +1148,7 @@ extension User: JSONDeserializable {
         @inline(never)
         consuming func build() throws(DeserializationError) -> User {
             guard let created_at, let default_profile, let description, let favourites_count, let followers_count, let friends_count, let id, let id_str, let lang, let name, let profile_background_color, let profile_background_image_url, let profile_use_background_image, let screen_name, let statuses_count, let verified, let entities, let protected, let listed_count, let contributors_enabled, let profile_link_color, let profile_background_image_url_https, let default_profile_image, let follow_request_sent, let notifications, let following, let profile_text_color, let profile_sidebar_fill_color, let profile_sidebar_border_color, let profile_image_url_https, let profile_background_tile, let profile_image_url, let is_translation_enabled, let is_translator, let geo_enabled, let location else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return User(id: id, id_str: id_str, name: name.take(), screen_name: screen_name.take(), location: location.take(), description: description.take(), url: url?.take(), entities: entities.take(), protected: protected, followers_count: followers_count, friends_count: friends_count, listed_count: listed_count, created_at: created_at.take(), favourites_count: favourites_count, utc_offset: utc_offset, time_zone: time_zone?.take(), geo_enabled: geo_enabled, verified: verified, statuses_count: statuses_count, lang: lang, contributors_enabled: contributors_enabled, is_translator: is_translator, is_translation_enabled: is_translation_enabled, profile_background_color: profile_background_color.take(), profile_background_image_url: profile_background_image_url.take(), profile_background_image_url_https: profile_background_image_url_https.take(), profile_background_tile: profile_background_tile, profile_image_url: profile_image_url.take(), profile_image_url_https: profile_image_url_https.take(), profile_banner_url: profile_banner_url?.take(), profile_link_color: profile_link_color.take(), profile_sidebar_border_color: profile_sidebar_border_color.take(), profile_sidebar_fill_color: profile_sidebar_fill_color.take(), profile_text_color: profile_text_color.take(), profile_use_background_image: profile_use_background_image, default_profile: default_profile, default_profile_image: default_profile_image, following: following, follow_request_sent: follow_request_sent, notifications: notifications)
         }
@@ -1240,7 +1240,7 @@ extension UserEntities: JSONDeserializable {
             switch UTF8SpanComparator(key) {
             case "url": .url
             case "description": .description
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -1259,7 +1259,7 @@ extension UserEntities: JSONDeserializable {
                 }
             }
             guard let description else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return UserEntities(url: urls, description: description)
         }
@@ -1319,7 +1319,7 @@ extension UserUrl: JSONDeserializable {
                 }
             }
             guard let urls else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return UserUrl(urls: urls)
         }
@@ -1397,7 +1397,7 @@ extension Url: JSONDeserializable {
                 }
             }
             guard let url, let expanded_url, let display_url, let indices else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Url(url: url, expanded_url: expanded_url, display_url: display_url, indices: indices)
         }
@@ -1457,7 +1457,7 @@ extension UserEntitiesDescription: JSONDeserializable {
                 }
             }
             guard let urls else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return UserEntitiesDescription(urls: urls)
         }
@@ -1569,7 +1569,7 @@ extension StatusEntities: JSONDeserializable {
         @inline(__always)
         consuming func build() throws(DeserializationError) -> StatusEntities {
             guard let hashtags, let symbols, let urls, let user_mentions else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return StatusEntities(hashtags: hashtags.take(), symbols: symbols.take(), urls: urls.take(), user_mentions: user_mentions.take(), media: media?.take())
         }
@@ -1600,7 +1600,7 @@ extension StatusEntities: JSONDeserializable {
                 }
             }
             guard let hashtags, let symbols, let urls, let user_mentions else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return StatusEntities(hashtags: hashtags, symbols: symbols, urls: urls, user_mentions: user_mentions, media: media)
         }
@@ -1677,7 +1677,7 @@ extension Hashtag: JSONDeserializable {
                 }
             }
             guard let text, let indices else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Hashtag(text: text, indices: indices)
         }
@@ -1763,7 +1763,7 @@ extension UserMention: JSONDeserializable {
                 }
             }
             guard let screen_name, let name, let id, let id_str, let indices else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return UserMention(screen_name: screen_name, name: name, id: id, id_str: id_str, indices: indices)
         }
@@ -1936,7 +1936,7 @@ extension Media: JSONDeserializable {
         @inline(__always)
         consuming func build() throws(DeserializationError) -> Media {
             guard let id, let id_str, let indices, let media_url, let media_url_https, let url, let display_url, let expanded_url, let type, let sizes else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Media(id: id, id_str: id_str, indices: indices, media_url: media_url.take(), media_url_https: media_url_https.take(), url: url.take(), display_url: display_url.take(), expanded_url: expanded_url.take(), type: type.take(), sizes: sizes, source_status_id: source_status_id, source_status_id_str: source_status_id_str)
         }
@@ -1982,7 +1982,7 @@ extension Media: JSONDeserializable {
             }
             
             guard let id, let id_str, let indices, let media_url, let media_url_https, let url, let display_url, let expanded_url, let type, let sizes else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Media(id: id, id_str: id_str, indices: indices, media_url: media_url, media_url_https: media_url_https, url: url, display_url: display_url, expanded_url: expanded_url, type: type, sizes: sizes, source_status_id: source_status_id, source_status_id_str: source_status_id_str)
         }
@@ -2053,7 +2053,7 @@ extension Sizes: JSONDeserializable {
             case "small": .small
             case "thumb": .thumb
             case "large": .large
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -2076,7 +2076,7 @@ extension Sizes: JSONDeserializable {
                 }
             }
             guard let medium, let small, let thumb, let large else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Sizes(medium: medium, small: small, thumb: thumb, large: large)
         }
@@ -2126,7 +2126,7 @@ extension Size: JSONDeserializable {
             case "h": .h
             case "w": .w
             case "resize": .resize
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -2172,7 +2172,7 @@ extension Size: JSONDeserializable {
         @inline(__always)
         func build() throws(DeserializationError) -> Size {
             guard let h, let w, let resize else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Size(h: h, w: w, resize: resize)
         }
@@ -2198,7 +2198,7 @@ extension Size: JSONDeserializable {
                 }
             }
             guard let h, let w, let resize else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return Size(h: h, w: w, resize: resize)
         }
@@ -2257,7 +2257,7 @@ extension Resize: JSONDeserializable {
             switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
             case "fit": .fit
             case "crop": .crop
-            default: throw DeserializationError.unknownKey(buffer)
+            default: throw .unknownKey(buffer)
             }
         }
     }
@@ -2339,7 +2339,7 @@ extension SearchMetadata: JSONDeserializable {
             case "count": .count
             case "since_id": .since_id
             case "since_id_str": .since_id_str
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -2372,7 +2372,7 @@ extension SearchMetadata: JSONDeserializable {
                 }
             }
             guard let completed_in, let max_id, let max_id_str, let next_results, let query, let refresh_url, let count, let since_id, let since_id_str else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return SearchMetadata(completed_in: completed_in, max_id: max_id, max_id_str: max_id_str, next_results: next_results, query: query, refresh_url: refresh_url, count: count, since_id: since_id, since_id_str: since_id_str)
         }
@@ -2446,7 +2446,7 @@ extension LanguageCode: JSONDeserializable {
             case "it": .it
             case "ja": .ja
             case "zh": .zh
-            default: throw DeserializationError.unknownKey(buffer)
+            default: throw .unknownKey(buffer)
             }
         }
     }
@@ -2500,7 +2500,7 @@ extension ResultType: JSONDeserializable {
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
             switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
             case "recent": return .recent
-            default: throw DeserializationError.unknownKey(buffer)
+            default: throw .unknownKey(buffer)
             }
         }
     }

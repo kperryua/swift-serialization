@@ -28,7 +28,7 @@ extension CoordinateFormat: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let features else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(features: features)
     }
@@ -60,7 +60,7 @@ extension CoordinateFormat.CoordinateFeature: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let geometry else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(geometry: geometry)
     }
@@ -137,7 +137,7 @@ extension CoordinateFormat.CoordinateDescription.Coordinate: CommonDeserializabl
         }
         
         guard let lat, let long else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(lat: lat, long: long)
     }

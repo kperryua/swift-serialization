@@ -138,13 +138,13 @@ extension JSONParserDeserializer {
             func visitString(_ string: String) throws(DeserializationError) -> T {
                 switch policy {
                 case .throw:
-                    throw DeserializationError.typeMismatch(expectedType: T.self, actualValue: string)
+                    throw .typeMismatch(expected: "floating point number", found: string)
                 case .convertFromString(let positiveInfinity, let negativeInfinity, let nan):
                     switch string {
                     case positiveInfinity: return T.infinity
                     case negativeInfinity: return -T.infinity
                     case nan: return T.nan
-                    default: throw DeserializationError.typeMismatch(expectedType: T.self, actualValue: string)
+                    default: throw .typeMismatch(expected: "floating point number", found: string)
                     }
                 }
             }
@@ -1756,7 +1756,7 @@ extension JSONParserDeserializer.ParserState {
         defer { reader.readOffset = savedOffset }
         do {
             let primitive = try JSONParserDeserializer(state: self.reborrowed()).deserializeJSONPrimitive()
-            return DeserializationError.typeMismatch(expectedTypeDescription: expectedTypeDescription, actualValueDescription: typeDescription(primitive: primitive), at: self.structurePath)
+            return .typeMismatch(expected: expectedTypeDescription, found: typeDescription(primitive: primitive), at: self.structurePath)
         } catch {
             return error
         }

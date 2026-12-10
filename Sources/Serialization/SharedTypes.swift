@@ -186,9 +186,9 @@ public extension DeserializationNumberVisitor where Self: ~Copyable & ~Escapable
     @_lifetime(immortal)
     func visit(_ integer: Int32) throws(DeserializationError) -> DeserializedValue { try visit(Int64(integer)) }
     @_lifetime(immortal)
-    func visit(_ integer: Int64) throws(DeserializationError) -> DeserializedValue { throw DeserializationError.unsupportedDeserializationType("Int64") }
+    func visit(_ integer: Int64) throws(DeserializationError) -> DeserializedValue { throw .unsupportedType("Int64") }
     @_lifetime(immortal)
-    func visit(_ integer: Int128) throws(DeserializationError) -> DeserializedValue { throw DeserializationError.unsupportedDeserializationType("Int128") }
+    func visit(_ integer: Int128) throws(DeserializationError) -> DeserializedValue { throw .unsupportedType("Int128") }
     @_lifetime(immortal)
     func visit(_ integer: UInt) throws(DeserializationError) -> DeserializedValue { try visit(UInt64(integer)) }
     @_lifetime(immortal)
@@ -198,9 +198,9 @@ public extension DeserializationNumberVisitor where Self: ~Copyable & ~Escapable
     @_lifetime(immortal)
     func visit(_ integer: UInt32) throws(DeserializationError) -> DeserializedValue { try visit(UInt64(integer)) }
     @_lifetime(immortal)
-    func visit(_ integer: UInt64) throws(DeserializationError) -> DeserializedValue { throw DeserializationError.unsupportedDeserializationType("UInt64") }
+    func visit(_ integer: UInt64) throws(DeserializationError) -> DeserializedValue { throw .unsupportedType("UInt64") }
     @_lifetime(immortal)
-    func visit(_ integer: UInt128) throws(DeserializationError) -> DeserializedValue { throw DeserializationError.unsupportedDeserializationType("UInt128") }
+    func visit(_ integer: UInt128) throws(DeserializationError) -> DeserializedValue { throw .unsupportedType("UInt128") }
     @_lifetime(immortal)
     func visit(_ float: Float) throws(DeserializationError) -> DeserializedValue { try visit(Double(float)) }
 #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64)) // Float16 is unavailable on Intel Macs
@@ -208,7 +208,7 @@ public extension DeserializationNumberVisitor where Self: ~Copyable & ~Escapable
     func visit(_ float16: Float16) throws(DeserializationError) -> DeserializedValue { try visit(Float(float16)) }
 #endif
     @_lifetime(immortal)
-    func visit(_ double: Double) throws(DeserializationError) -> DeserializedValue { throw DeserializationError.unsupportedDeserializationType("Double") }
+    func visit(_ double: Double) throws(DeserializationError) -> DeserializedValue { throw .unsupportedType("Double") }
 }
 
 
@@ -675,7 +675,7 @@ extension Int: StructureKeyRepresentable {
             // Try to parse directly from UTF8 bytes for efficiency
             let bytes = buffer.span
             guard bytes.count > 0 else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Empty string cannot be converted to Int key")
+                throw .dataCorrupted(message: "Empty string cannot be converted to Int key")
             }
             
             var result = 0
@@ -687,12 +687,12 @@ extension Int: StructureKeyRepresentable {
                 isNegative = true
                 startIndex &+= 1
                 guard startIndex < bytes.count else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "String '-' cannot be converted to Int key")
+                    throw .dataCorrupted(message: "String '-' cannot be converted to Int key")
                 }
             } else if bytes[startIndex] == UInt8(ascii: "+") {
                 startIndex &+= 1
                 guard startIndex < bytes.count else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "String '+' cannot be converted to Int key")
+                    throw .dataCorrupted(message: "String '+' cannot be converted to Int key")
                 }
             }
             
@@ -700,18 +700,18 @@ extension Int: StructureKeyRepresentable {
             for i in startIndex..<bytes.count {
                 let byte = bytes[i]
                 guard byte >= UInt8(ascii: "0") && byte <= UInt8(ascii: "9") else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "String with non-digit character cannot be converted to Int key")
+                    throw .dataCorrupted(message: "String with non-digit character cannot be converted to Int key")
                 }
                 
                 let digit = Int(byte - UInt8(ascii: "0"))
                 let (newResult, overflow) = result.multipliedReportingOverflow(by: 10)
                 guard !overflow else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Integer overflow when converting string to Int key")
+                    throw .dataCorrupted(message: "Integer overflow when converting string to Int key")
                 }
                 
                 let (finalResult, addOverflow) = newResult.addingReportingOverflow(digit)
                 guard !addOverflow else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Integer overflow when converting string to Int key")
+                    throw .dataCorrupted(message: "Integer overflow when converting string to Int key")
                 }
                 
                 result = finalResult
@@ -723,7 +723,7 @@ extension Int: StructureKeyRepresentable {
         public func visitString(_ string: String) throws(DeserializationError) -> Int {
             // Fallback to standard parsing for String case
             guard let intValue = Int(string) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "String '\(string)' cannot be converted to Int key")
+                throw .dataCorrupted(message: "String '\(string)' cannot be converted to Int key")
             }
             return intValue
         }
@@ -1069,11 +1069,11 @@ extension Base64.DecodingError {
     var serializationError: DeserializationError {
         switch self {
         case .invalidLength:
-            DeserializationError.dataCorrupted(debugDescription: "Invalid Base64 data: the length is not a multiple of four")
+            .dataCorrupted(message: "Invalid Base64 data: the length is not a multiple of four")
         case .invalidCharacter(let byte):
-            DeserializationError.dataCorrupted(debugDescription: "Invalid Base64 data: unexpected byte \(byte)")
+            .dataCorrupted(message: "Invalid Base64 data: unexpected byte \(byte)")
         case .unexpectedPaddingCharacter:
-            DeserializationError.dataCorrupted(debugDescription: "Invalid Base64 data: unexpected padding")
+            .dataCorrupted(message: "Invalid Base64 data: unexpected padding")
         }
     }
 }

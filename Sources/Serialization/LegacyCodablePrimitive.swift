@@ -146,33 +146,33 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         if case .bool(let value) = self {
             return value
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected Bool but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected Bool but found \(self)")
     }
     
     func decode(_ type: Int.Type, context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> Int {
         switch self {
         case .int64(let value):
             guard let result = Int(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as Int")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as Int")
             }
             return result
         case .uint64(let value):
             guard let result = Int(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as Int")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as Int")
             }
             return result
         case .int128(let value):
             guard let result = Int(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as Int")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as Int")
             }
             return result
         case .uint128(let value):
             guard let result = Int(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -180,26 +180,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = Int8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as Int8")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as Int8")
             }
             return result
         case .uint64(let value):
             guard let result = Int8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as Int8")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as Int8")
             }
             return result
         case .int128(let value):
             guard let result = Int8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as Int8")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as Int8")
             }
             return result
         case .uint128(let value):
             guard let result = Int8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int8")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int8")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -207,26 +207,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = Int16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as Int16")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as Int16")
             }
             return result
         case .uint64(let value):
             guard let result = Int16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as Int16")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as Int16")
             }
             return result
         case .int128(let value):
             guard let result = Int16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as Int16")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as Int16")
             }
             return result
         case .uint128(let value):
             guard let result = Int16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int16")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int16")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -234,26 +234,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = Int32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as Int32")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as Int32")
             }
             return result
         case .uint64(let value):
             guard let result = Int32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as Int32")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as Int32")
             }
             return result
         case .int128(let value):
             guard let result = Int32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as Int32")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as Int32")
             }
             return result
         case .uint128(let value):
             guard let result = Int32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int32")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int32")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -263,21 +263,21 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
             return value
         case .uint64(let value):
             guard let result = Int64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as Int64")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as Int64")
             }
             return result
         case .int128(let value):
             guard let result = Int64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as Int64")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as Int64")
             }
             return result
         case .uint128(let value):
             guard let result = Int64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int64")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int64")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -291,11 +291,11 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
             return value
         case .uint128(let value):
             guard let result = Int128(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as Int128")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as Int128")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -303,26 +303,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt")
             }
             return result
         case .uint64(let value):
             guard let result = UInt(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as UInt")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as UInt")
             }
             return result
         case .int128(let value):
             guard let result = UInt(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt")
             }
             return result
         case .uint128(let value):
             guard let result = UInt(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as UInt")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as UInt")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -330,26 +330,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt8")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt8")
             }
             return result
         case .uint64(let value):
             guard let result = UInt8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as UInt8")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as UInt8")
             }
             return result
         case .int128(let value):
             guard let result = UInt8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt8")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt8")
             }
             return result
         case .uint128(let value):
             guard let result = UInt8(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as UInt8")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as UInt8")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -357,26 +357,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt16")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt16")
             }
             return result
         case .uint64(let value):
             guard let result = UInt16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as UInt16")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as UInt16")
             }
             return result
         case .int128(let value):
             guard let result = UInt16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt16")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt16")
             }
             return result
         case .uint128(let value):
             guard let result = UInt16(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as UInt16")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as UInt16")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -384,26 +384,26 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt32")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt32")
             }
             return result
         case .uint64(let value):
             guard let result = UInt32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt64 value \(value) cannot be represented as UInt32")
+                throw DeserializationError.dataCorrupted(message: "UInt64 value \(value) cannot be represented as UInt32")
             }
             return result
         case .int128(let value):
             guard let result = UInt32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt32")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt32")
             }
             return result
         case .uint128(let value):
             guard let result = UInt32(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as UInt32")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as UInt32")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -411,23 +411,23 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt64")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt64")
             }
             return result
         case .uint64(let value):
             return value
         case .int128(let value):
             guard let result = UInt64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt64")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt64")
             }
             return result
         case .uint128(let value):
             guard let result = UInt64(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "UInt128 value \(value) cannot be represented as UInt64")
+                throw DeserializationError.dataCorrupted(message: "UInt128 value \(value) cannot be represented as UInt64")
             }
             return result
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
@@ -435,45 +435,45 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         switch self {
         case .int64(let value):
             guard let result = UInt128(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int64 value \(value) cannot be represented as UInt128")
+                throw DeserializationError.dataCorrupted(message: "Int64 value \(value) cannot be represented as UInt128")
             }
             return result
         case .uint64(let value):
             return UInt128(value)
         case .int128(let value):
             guard let result = UInt128(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Int128 value \(value) cannot be represented as UInt128")
+                throw DeserializationError.dataCorrupted(message: "Int128 value \(value) cannot be represented as UInt128")
             }
             return result
         case .uint128(let value):
             return value
         default:
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected integer but found \(self)")
+            throw DeserializationError.dataCorrupted(message: "Expected integer but found \(self)")
         }
     }
     
     func decode(_ type: Float.Type, context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> Float {
         if case .double(let value) = self {
             guard let result = Float(exactly: value) else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Double value \(value) cannot be represented as Float")
+                throw DeserializationError.dataCorrupted(message: "Double value \(value) cannot be represented as Float")
             }
             return result
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected Double but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected Double but found \(self)")
     }
     
     func decode(_ type: Double.Type, context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> Double {
         if case .double(let value) = self {
             return value
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected Double but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected Double but found \(self)")
     }
     
     func decode(_ type: String.Type, context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> String {
         if case .string(let value) = self {
             return value
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected String but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected String but found \(self)")
     }
     
     func decode<U: Decodable>(_ type: U.Type, context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> U {
@@ -482,8 +482,8 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
         do {
             return try U(from: deserializer)
         } catch {
-            // Convert any error to DeserializationError.unsupportedDeserializationType
-            throw DeserializationError.dataCorrupted(debugDescription: "Failed to deserialize \(U.self): \(error)")
+            // Convert any error to DeserializationError.unsupportedType
+            throw DeserializationError.dataCorrupted(message: "Failed to deserialize \(U.self): \(error)")
         }
     }
     
@@ -495,14 +495,14 @@ extension LegacyCodablePrimitive: AdaptableDecodableValue {
             }
             return result
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected dictionary but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected dictionary but found \(self)")
     }
     
     func makeArrayIterator(context: AdaptorDecodableValueContext<LegacyCodablePrimitive>) throws -> (Array<LegacyCodablePrimitive>.Iterator, countHint: Int?) {
         if case .array(let elements) = self {
             return (elements.makeIterator(), elements.count)
         }
-        throw DeserializationError.dataCorrupted(debugDescription: "Expected array but found \(self)")
+        throw DeserializationError.dataCorrupted(message: "Expected array but found \(self)")
     }
 }
 #endif

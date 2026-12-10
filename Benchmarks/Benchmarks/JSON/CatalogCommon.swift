@@ -49,7 +49,7 @@ extension Catalog: CommonDeserializable {
         guard let areaNames, let audienceSubCategoryNames, let blockNames, let events, let performances,
               let seatCategoryNames, let subTopicNames, let subjectNames, let topicNames,
               let topicSubTopics, let venueNames else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(areaNames: areaNames, audienceSubCategoryNames: audienceSubCategoryNames,
                     blockNames: blockNames, events: events, performances: performances,
@@ -105,7 +105,7 @@ extension Catalog.Event: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let id, let subTopicIds else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(description: description, id: id, logo: logo, name: name,
                     subTopicIds: subTopicIds, subjectCode: subjectCode,
@@ -161,7 +161,7 @@ extension Catalog.Performance: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let eventId, let id, let prices, let seatCategories, let start, let venueCode else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(eventId: eventId, id: id, logo: logo, name: name,
                     prices: prices, seatCategories: seatCategories,
@@ -204,7 +204,7 @@ extension Catalog.Performance.SeatCategory: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let seatCategoryId, let areas else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(seatCategoryId: seatCategoryId, areas: areas)
     }
@@ -239,7 +239,7 @@ extension Catalog.Performance.SeatArea: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let areaId, let blockIds else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(areaId: areaId, blockIds: blockIds)
     }
@@ -275,7 +275,7 @@ extension Catalog.Performance.Price: CommonDeserializable {
         }
         try structDeserializer.finish()
         guard let amount, let audienceSubCategoryId, let seatCategoryId else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(amount: amount, audienceSubCategoryId: audienceSubCategoryId,
                     seatCategoryId: seatCategoryId)

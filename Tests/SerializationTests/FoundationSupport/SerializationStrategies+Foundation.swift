@@ -57,7 +57,7 @@ public struct StringFormattedSerializationStrategy<F: SerializationParseableForm
         do {
             return try formatStyle.parseStrategy.parse(string)
         } catch {
-            throw DeserializationError.dataCorrupted(debugDescription: "Failed to parse '\(string)' using \(F.self): \(error)")
+            throw .dataCorrupted(message: "Failed to parse '\(string)' using \(F.self): \(error)")
         }
     }
 }
@@ -144,7 +144,7 @@ extension SerializationFormatParseStrategy where Self: ParseStrategy {
             return try _callParseStrategy(self, value: value)
         } catch {
             // TODO: Proper error translation
-            throw DeserializationError.dataCorrupted(underlyingError: .init(description: String(describing: error)))
+            throw .dataCorrupted(message: String(describing: error))
         }
     }
 }
@@ -250,7 +250,7 @@ public struct StringBase64DataSerializationStrategy: CommonSerializationStrategy
     public func deserialize(from deserializer: consuming some (CommonDeserializer & ~Copyable & ~Escapable)) throws(DeserializationError) -> Value {
         let string = try deserializer.deserialize(String.self)
         guard let data = Data(base64Encoded: string, options: decodingOptions) else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected base64-serialized string")
+            throw .dataCorrupted(message: "Expected base64-serialized string")
         }
         return data
     }

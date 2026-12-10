@@ -130,14 +130,14 @@ extension Data: CommonSerializable {
 //        public typealias DeserializedValue = Data
 //        public func visitString(_ string: String) throws(DeserializationError) -> Data {
 //            guard let result = Data(base64Encoded: string) else {
-//                throw DeserializationError.dataCorrupted(debugDescription: "Invalid base64 serialized string")
+//                throw .dataCorrupted(message: "Invalid base64 serialized string")
 //            }
 //            return result
 //        }
 //        public func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> Data {
 //            // TODO: No-copy
 //            guard let result = Data(base64Encoded: Data(_copying: buffer.span.bytes)) else {
-//                throw DeserializationError.dataCorrupted(debugDescription: "Invalid base64 serialized string")
+//                throw .dataCorrupted(message: "Invalid base64 serialized string")
 //            }
 //            return result
 //        }
@@ -209,7 +209,7 @@ extension Data: CommonSerializable {
 //            switch self {
 //            case .iso8601:
 //                guard let date = try? Date.ISO8601FormatStyle().parse(string) else {
-//                    throw DeserializationError.dataCorrupted(debugDescription: "IS08601 date parsing failed")
+//                    throw .dataCorrupted(message: "IS08601 date parsing failed")
 //                }
 //                return date
 //            case .formatted(let parseStrategy):

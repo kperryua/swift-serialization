@@ -618,40 +618,40 @@ extension CommonArraySerializer where Self: ~Copyable & ~Escapable {
 
 // Fall back error implementations:
 public extension CommonSerializer where Self: ~Copyable & ~Escapable {
-    consuming func serializeNil() throws(SerializationError) { throw SerializationError.unsupportedSerializationType("nil") }
-    consuming func serialize(_ bool: Bool) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("boolean") }
-    consuming func serialize(_ value: Int) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int") }
-    consuming func serialize(_ value: Int8) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int8") }
-    consuming func serialize(_ value: Int16) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int16") }
-    consuming func serialize(_ value: Int32) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int32") }
-    consuming func serialize(_ value: Int64) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int64") }
-    consuming func serialize(_ value: Int128) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Int128") }
-    consuming func serialize(_ value: UInt) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt") }
-    consuming func serialize(_ value: UInt8) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt8") }
-    consuming func serialize(_ value: UInt16) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt16") }
-    consuming func serialize(_ value: UInt32) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt32") }
-    consuming func serialize(_ value: UInt64) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt64") }
-    consuming func serialize(_ value: UInt128) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("UInt128") }
-    consuming func serialize(_ value: Float) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Float") }
-    consuming func serialize(_ value: Double) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Double") }
-    consuming func serialize(_ string: String) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("string") }
-    consuming func serializeString(_ span: UTF8Span) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("string (UTF8Span)") }
+    consuming func serializeNil() throws(SerializationError) { throw .unsupportedType("nil") }
+    consuming func serialize(_ bool: Bool) throws(SerializationError) { throw .unsupportedType("boolean") }
+    consuming func serialize(_ value: Int) throws(SerializationError) { throw .unsupportedType("Int") }
+    consuming func serialize(_ value: Int8) throws(SerializationError) { throw .unsupportedType("Int8") }
+    consuming func serialize(_ value: Int16) throws(SerializationError) { throw .unsupportedType("Int16") }
+    consuming func serialize(_ value: Int32) throws(SerializationError) { throw .unsupportedType("Int32") }
+    consuming func serialize(_ value: Int64) throws(SerializationError) { throw .unsupportedType("Int64") }
+    consuming func serialize(_ value: Int128) throws(SerializationError) { throw .unsupportedType("Int128") }
+    consuming func serialize(_ value: UInt) throws(SerializationError) { throw .unsupportedType("UInt") }
+    consuming func serialize(_ value: UInt8) throws(SerializationError) { throw .unsupportedType("UInt8") }
+    consuming func serialize(_ value: UInt16) throws(SerializationError) { throw .unsupportedType("UInt16") }
+    consuming func serialize(_ value: UInt32) throws(SerializationError) { throw .unsupportedType("UInt32") }
+    consuming func serialize(_ value: UInt64) throws(SerializationError) { throw .unsupportedType("UInt64") }
+    consuming func serialize(_ value: UInt128) throws(SerializationError) { throw .unsupportedType("UInt128") }
+    consuming func serialize(_ value: Float) throws(SerializationError) { throw .unsupportedType("Float") }
+    consuming func serialize(_ value: Double) throws(SerializationError) { throw .unsupportedType("Double") }
+    consuming func serialize(_ string: String) throws(SerializationError) { throw .unsupportedType("string") }
+    consuming func serializeString(_ span: UTF8Span) throws(SerializationError) { throw .unsupportedType("string (UTF8Span)") }
     @_lifetime(copy self)
-    consuming func beginStruct(fieldCount: Int?) throws(SerializationError) -> StructSerializer { throw SerializationError.unsupportedSerializationType("struct") }
+    consuming func beginStruct(fieldCount: Int?) throws(SerializationError) -> StructSerializer { throw .unsupportedType("struct") }
     @_lifetime(copy self)
-    consuming func beginDictionary(pairCount: Int?) throws(SerializationError) -> DictionarySerializer { throw SerializationError.unsupportedSerializationType("dictionary") }
+    consuming func beginDictionary(pairCount: Int?) throws(SerializationError) -> DictionarySerializer { throw .unsupportedType("dictionary") }
     @_lifetime(copy self)
-    consuming func beginArray(elementCount: Int?) throws(SerializationError) -> ArraySerializer { throw SerializationError.unsupportedSerializationType("array") }
+    consuming func beginArray(elementCount: Int?) throws(SerializationError) -> ArraySerializer { throw .unsupportedType("array") }
     @_lifetime(copy self)
-    consuming func beginBytes(byteCount: Int?) throws(SerializationError) -> BytesSerializer { throw SerializationError.unsupportedSerializationType("bytes") }
-    consuming func serializeEnumCase(_ name: UTF8Span) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("enum") }
+    consuming func beginBytes(byteCount: Int?) throws(SerializationError) -> BytesSerializer { throw .unsupportedType("bytes") }
+    consuming func serializeEnumCase(_ name: UTF8Span) throws(SerializationError) { throw .unsupportedType("enum") }
     @_lifetime(copy self)
-    consuming func beginEnumCase(_ field: some SerializationField, associatedValueCount: Int) throws(SerializationError) -> StructSerializer { throw SerializationError.unsupportedSerializationType("enum") }
+    consuming func beginEnumCase(_ field: some SerializationField, associatedValueCount: Int) throws(SerializationError) -> StructSerializer { throw .unsupportedType("enum") }
     @_lifetime(copy self)
-    consuming func beginEnumCase(_ name: UTF8Span, associatedValueCount: Int) throws(SerializationError) -> StructSerializer { throw SerializationError.unsupportedSerializationType("enum") }
+    consuming func beginEnumCase(_ name: UTF8Span, associatedValueCount: Int) throws(SerializationError) -> StructSerializer { throw .unsupportedType("enum") }
 #if !hasFeature(Embedded)
     @_disfavoredOverload
-    consuming func serialize(_ value: some Encodable) throws(SerializationError) { throw SerializationError.unsupportedSerializationType("Encodable") }
+    consuming func serialize(_ value: some Encodable) throws(SerializationError) { throw .unsupportedType("Encodable") }
 #endif
 }
 

@@ -92,10 +92,10 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -178,7 +178,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Item(name: name, rating: rating)
                 }
@@ -261,10 +261,10 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let publishDate else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'date_published'")
+                        throw .dataCorrupted(message: "Missing required field 'date_published'")
                     }
                     guard let title else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'title'")
+                        throw .dataCorrupted(message: "Missing required field 'title'")
                     }
                     return Post(publishDate: publishDate, title: title)
                 }
@@ -378,7 +378,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Config(name: name, locale: locale ?? "en")
                 }
@@ -452,7 +452,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let userName else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'userName'")
+                        throw .dataCorrupted(message: "Missing required field 'userName'")
                     }
                     return User(userName: userName)
                 }
@@ -526,7 +526,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let userName else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'user_name'")
+                        throw .dataCorrupted(message: "Missing required field 'user_name'")
                     }
                     return User(userName: userName)
                 }
@@ -609,10 +609,10 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -684,7 +684,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Person(name: name)
                 }
@@ -756,7 +756,7 @@ struct JSONRoundTripMacroTests {
                         case "south":
                             .south
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -832,7 +832,7 @@ struct JSONRoundTripMacroTests {
                         case "point":
                             .point
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -852,7 +852,7 @@ struct JSONRoundTripMacroTests {
                             case "radius":
                                 .radius
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -866,7 +866,7 @@ struct JSONRoundTripMacroTests {
                             }
                             try deserializer.finish()
                             guard let radius else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .circle(radius: radius)
                         }
@@ -945,7 +945,7 @@ struct JSONRoundTripMacroTests {
                         case "point":
                             .point
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -965,7 +965,7 @@ struct JSONRoundTripMacroTests {
                             case "radius":
                                 .radius
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -979,7 +979,7 @@ struct JSONRoundTripMacroTests {
                             }
                             try deserializer.finish()
                             guard let radius else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .circle(radius: radius)
                         }
@@ -1058,7 +1058,7 @@ struct JSONRoundTripMacroTests {
                         case "done":
                             .done
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -1136,7 +1136,7 @@ struct JSONRoundTripMacroTests {
                         case "done":
                             .done
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -1243,7 +1243,7 @@ struct JSONRoundTripMacroTests {
                 }
                 try structDeserializer.finish()
                 guard let foo else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'foo'")
+                    throw .dataCorrupted(message: "Missing required field 'foo'")
                 }
                 return MyType(foo: foo)
             }
@@ -1318,7 +1318,7 @@ struct JSONRoundTripMacroTests {
                 }
                 try structDeserializer.finish()
                 guard let timestamp else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'timestamp'")
+                    throw .dataCorrupted(message: "Missing required field 'timestamp'")
                 }
                 return MyType(timestamp: timestamp)
             }
@@ -1393,7 +1393,7 @@ struct JSONRoundTripMacroTests {
                 }
                 try structDeserializer.finish()
                 guard let payload else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'payload'")
+                    throw .dataCorrupted(message: "Missing required field 'payload'")
                 }
                 return MyType(payload: payload)
             }
@@ -1493,13 +1493,13 @@ struct JSONRoundTripMacroTests {
                 }
                 try structDeserializer.finish()
                 guard let createdAt else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'createdAt'")
+                    throw .dataCorrupted(message: "Missing required field 'createdAt'")
                 }
                 guard let name else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                    throw .dataCorrupted(message: "Missing required field 'name'")
                 }
                 guard let data else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'data'")
+                    throw .dataCorrupted(message: "Missing required field 'data'")
                 }
                 return MyType(createdAt: createdAt, name: name, data: data)
             }
@@ -1572,7 +1572,7 @@ struct JSONRoundTripMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let schedule else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'schedule'")
+                        throw .dataCorrupted(message: "Missing required field 'schedule'")
                     }
                     return RoundTripByDictionaryWithLosslessKeyAndArrayValue(schedule: schedule)
                 }
@@ -1691,16 +1691,16 @@ struct JSONRoundTripMacroTests {
                 }
                 try structDeserializer.finish()
                 guard let tooManyArray else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'tooManyArray'")
+                    throw .dataCorrupted(message: "Missing required field 'tooManyArray'")
                 }
                 guard let emptyArray else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'emptyArray'")
+                    throw .dataCorrupted(message: "Missing required field 'emptyArray'")
                 }
                 guard let emptyDict else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'emptyDict'")
+                    throw .dataCorrupted(message: "Missing required field 'emptyDict'")
                 }
                 guard let tooManyDict else {
-                    throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'tooManyDict'")
+                    throw .dataCorrupted(message: "Missing required field 'tooManyDict'")
                 }
                 return BadStrategies(tooManyArray: tooManyArray, emptyArray: emptyArray, emptyDict: emptyDict, tooManyDict: tooManyDict)
             }

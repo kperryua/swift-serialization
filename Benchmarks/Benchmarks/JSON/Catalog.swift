@@ -163,7 +163,7 @@ extension Catalog: JSONDeserializable {
             case "topicNames": .topicNames
             case "topicSubTopics": .topicSubTopics
             case "venueNames": .venueNames
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -199,7 +199,7 @@ extension Catalog: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let areaNames, let audienceSubCategoryNames, let blockNames, let events, let performances, let seatCategoryNames, let subTopicNames, let subjectNames, let topicNames, let topicSubTopics, let venueNames else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(areaNames: areaNames, audienceSubCategoryNames: audienceSubCategoryNames, blockNames: blockNames, events: events, performances: performances, seatCategoryNames: seatCategoryNames, subTopicNames: subTopicNames, subjectNames: subjectNames, topicNames: topicNames, topicSubTopics: topicSubTopics, venueNames: venueNames)
     }
@@ -257,7 +257,7 @@ extension Catalog.Event: JSONDeserializable {
             case "subjectCode": .subjectCode
             case "subtitle": .subtitle
             case "topicIds": .topicIds
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -318,7 +318,7 @@ extension Catalog.Event: JSONDeserializable {
         @inline(__always)
         func build() throws(DeserializationError) -> Catalog.Event {
             guard let id, let subTopicIds else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return .init(description: description, id: id, logo: logo, name: name, subTopicIds: subTopicIds, subjectCode: subjectCode, subtitle: subtitle, topicIDs: topicIds)
         }
@@ -355,7 +355,7 @@ extension Catalog.Event: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let id, let subTopicIds else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(description: description, id: id, logo: logo, name: name, subTopicIds: subTopicIds, subjectCode: subjectCode, subtitle: subtitle, topicIDs: topicIds)
     }
@@ -419,7 +419,7 @@ extension Catalog.Performance: JSONDeserializable {
             case "seatMapImage": .seatMapImage
             case "start": .start
             case "venueCode": .venueCode
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -483,7 +483,7 @@ extension Catalog.Performance: JSONDeserializable {
         @inline(__always)
         func build() throws(DeserializationError) -> Catalog.Performance {
             guard let eventId, let id, let prices, let seatCategories, let start, let venueCode else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return .init(eventId: eventId, id: id, logo: logo, name: name, prices: prices, seatCategories: seatCategories, seatMapImage: seatMapImage, start: start, venueCode: venueCode)
         }
@@ -522,7 +522,7 @@ extension Catalog.Performance: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let eventId, let id, let prices, let seatCategories, let start, let venueCode else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(eventId: eventId, id: id, logo: logo, name: name, prices: prices, seatCategories: seatCategories, seatMapImage: seatMapImage, start: start, venueCode: venueCode)
     }
@@ -566,7 +566,7 @@ extension Catalog.Performance.SeatCategory: JSONDeserializable {
             switch UTF8SpanComparator(key) {
             case "seatCategoryId": .seatCategoryId
             case "areas": .areas
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -584,7 +584,7 @@ extension Catalog.Performance.SeatCategory: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let seatCategoryId, let areas else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(seatCategoryId: seatCategoryId, areas: areas)
     }
@@ -615,7 +615,7 @@ extension Catalog.Performance.SeatArea: JSONDeserializable {
             switch UTF8SpanComparator(key) {
             case "areaId": .areaId
             case "blockIds": .blockIds
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -633,7 +633,7 @@ extension Catalog.Performance.SeatArea: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let areaId, let blockIds else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(areaId: areaId, blockIds: blockIds)
     }
@@ -667,7 +667,7 @@ extension Catalog.Performance.Price: JSONDeserializable {
             case "amount": .amount
             case "audienceSubCategoryId": .audienceSubCategoryId
             case "seatCategoryId": .seatCategoryId
-            default: throw DeserializationError.unknownKey(key)
+            default: throw .unknownKey(key)
             }
         }
     }
@@ -713,7 +713,7 @@ extension Catalog.Performance.Price: JSONDeserializable {
         @inline(__always)
         func build() throws(DeserializationError) -> Catalog.Performance.Price {
             guard let amount, let audienceSubCategoryId, let seatCategoryId else {
-                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                throw .dataCorrupted(message: "Missing required fields")
             }
             return .init(amount: amount, audienceSubCategoryId: audienceSubCategoryId, seatCategoryId: seatCategoryId)
 
@@ -741,7 +741,7 @@ extension Catalog.Performance.Price: JSONDeserializable {
         }
         try structDeserializer.finish()
         guard let amount, let audienceSubCategoryId, let seatCategoryId else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+            throw .dataCorrupted(message: "Missing required fields")
         }
         return .init(amount: amount, audienceSubCategoryId: audienceSubCategoryId, seatCategoryId: seatCategoryId)
     }

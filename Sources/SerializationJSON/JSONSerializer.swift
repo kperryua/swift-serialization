@@ -28,7 +28,7 @@ public struct JSONSerializer {
             private func _positiveInfinityOrThrow() throws(SerializationError) -> String {
                 // TODO: How to add structurePath?
                 switch self {
-                case .throw: throw SerializationError.invalidSerializedValue(valueDescription: "infinity")
+                case .throw: throw .invalidValue("infinity")
                 case .convertToString(let positiveInfinity, _, _):
                     return positiveInfinity
                 }
@@ -37,7 +37,7 @@ public struct JSONSerializer {
             private func _negativeInfinityOrThrow() throws(SerializationError) -> String {
                 // TODO: How to add structurePath?
                 switch self {
-                case .throw: throw SerializationError.invalidSerializedValue(valueDescription: "-infinity")
+                case .throw: throw .invalidValue("-infinity")
                 case .convertToString(_, let negativeInfinity, _):
                     return negativeInfinity
                 }
@@ -46,7 +46,7 @@ public struct JSONSerializer {
             private func _nanOrThrow() throws(SerializationError) -> String {
                 // TODO: How to add structurePath?
                 switch self {
-                case .throw: throw SerializationError.invalidSerializedValue(valueDescription: "NaN")
+                case .throw: throw .invalidValue("NaN")
                 case .convertToString(_, _, let nan):
                     return nan
                 }

@@ -82,10 +82,10 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return Person(name: name, age: age)
                 }
@@ -158,7 +158,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Item(name: name, rating: rating)
                 }
@@ -301,10 +301,10 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let publishDate else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'date_published'")
+                        throw .dataCorrupted(message: "Missing required field 'date_published'")
                     }
                     guard let title else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'title'")
+                        throw .dataCorrupted(message: "Missing required field 'title'")
                     }
                     return Post(publishDate: publishDate, title: title)
                 }
@@ -373,7 +373,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Thing(name: name)
                 }
@@ -438,7 +438,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Config(name: name)
                 }
@@ -503,7 +503,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Cached(name: name)
                 }
@@ -649,7 +649,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Config(name: name, locale: locale ?? "en", retryCount: retryCount ?? 0)
                 }
@@ -974,10 +974,10 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let userName else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'userName'")
+                        throw .dataCorrupted(message: "Missing required field 'userName'")
                     }
                     guard let age else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'age'")
+                        throw .dataCorrupted(message: "Missing required field 'age'")
                     }
                     return User(userName: userName, age: age)
                 }
@@ -1042,7 +1042,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let userName else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'user_name'")
+                        throw .dataCorrupted(message: "Missing required field 'user_name'")
                     }
                     return User(userName: userName)
                 }
@@ -1111,7 +1111,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return User(name: name)
                 }
@@ -1174,7 +1174,7 @@ struct JSONDeserializableMacroTests {
                     }
                     try structDeserializer.finish()
                     guard let name else {
-                        throw DeserializationError.dataCorrupted(debugDescription: "Missing required field 'name'")
+                        throw .dataCorrupted(message: "Missing required field 'name'")
                     }
                     return Person(name: name)
                 }
@@ -1237,7 +1237,7 @@ struct JSONDeserializableMacroTests {
                         case "west":
                             .west
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -1307,7 +1307,7 @@ struct JSONDeserializableMacroTests {
                         case "rectangle":
                             .rectangle
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -1327,7 +1327,7 @@ struct JSONDeserializableMacroTests {
                             case "radius":
                                 .radius
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -1341,7 +1341,7 @@ struct JSONDeserializableMacroTests {
                             }
                             try deserializer.finish()
                             guard let radius else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .circle(radius: radius)
                         }
@@ -1368,7 +1368,7 @@ struct JSONDeserializableMacroTests {
                             case "height":
                                 .height
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -1385,7 +1385,7 @@ struct JSONDeserializableMacroTests {
                             }
                             try deserializer.finish()
                             guard let width, let height else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .rectangle(width: width, height: height)
                         }
@@ -1449,7 +1449,7 @@ struct JSONDeserializableMacroTests {
                         case "failure":
                             .failure
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -1469,7 +1469,7 @@ struct JSONDeserializableMacroTests {
                             case "value":
                                 .value
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -1483,7 +1483,7 @@ struct JSONDeserializableMacroTests {
                             }
                             try deserializer.finish()
                             guard let value else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .success(value: value)
                         }
@@ -1548,7 +1548,7 @@ struct JSONDeserializableMacroTests {
                         case "pair":
                             .pair
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
 
@@ -1568,7 +1568,7 @@ struct JSONDeserializableMacroTests {
                             case "_0":
                                 ._0
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -1582,7 +1582,7 @@ struct JSONDeserializableMacroTests {
                             }
                             try deserializer.finish()
                             guard let _0 else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .single(_0)
                         }
@@ -1609,7 +1609,7 @@ struct JSONDeserializableMacroTests {
                             case "_1":
                                 ._1
                             default:
-                                throw DeserializationError.unknownKey(key)
+                                throw .unknownKey(key)
                             }
                         }
 
@@ -1626,7 +1626,7 @@ struct JSONDeserializableMacroTests {
                             }
                             try deserializer.finish()
                             guard let _0, let _1 else {
-                                throw DeserializationError.dataCorrupted(debugDescription: "Missing required fields")
+                                throw .dataCorrupted(message: "Missing required fields")
                             }
                             return .pair(_0, _1)
                         }
@@ -1690,7 +1690,7 @@ struct JSONDeserializableMacroTests {
                         case "done":
                             .done
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }
@@ -1756,7 +1756,7 @@ struct JSONDeserializableMacroTests {
                         case "done":
                             .done
                         default:
-                            throw DeserializationError.unknownKey(key)
+                            throw .unknownKey(key)
                         }
                     }
                 }

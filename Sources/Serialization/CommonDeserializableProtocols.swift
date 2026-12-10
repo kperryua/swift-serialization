@@ -144,7 +144,7 @@ public protocol CommonDeserializer: ~Copyable, ~Escapable {
     ///
     /// Only a self-describing format can support this. If a value can be read only by knowing its type in
     /// advance, there is no way to find where it ends, and the deserializer throws
-    /// `DeserializationError.unsupportedDeserializationType(_:)`.
+    /// `DeserializationError.unsupportedType(_:)`.
     ///
     /// The default implementation deserializes the value with `deserializeAny(_:)` and discards the result, so it throws for
     /// any deserializer that doesn't support `deserializeAny(_:)`.
@@ -355,7 +355,7 @@ public extension CommonStructDeserializer where Self: ~Copyable & ~Escapable {
     @inline(__always)
     consuming func finishEnumCase() throws(DeserializationError) {
         if case .some = try self.nextField() {
-            throw DeserializationError.dataCorrupted(at: self.structurePath, debugDescription: "Expected exactly one key-value pair for enum case")
+            throw .dataCorrupted(at: self.structurePath, message: "Expected exactly one key-value pair for enum case")
         }
         try self.finish()
     }
@@ -523,7 +523,7 @@ public extension CommonArrayDeserializer where Self: ~Copyable & ~Escapable {
     @_lifetime(self: copy self)
     mutating func deserializeRequiredNext<T: ~Copyable>(_ closure: (consuming ElementDeserializer) throws(DeserializationError) -> T) throws(DeserializationError) -> T {
         guard let elementDeserializer = try self.nextElement() else {
-            throw DeserializationError.valueNotFound(expectedType: T.self)
+            throw .valueNotFound(expected: "array element")
         }
         return try closure(elementDeserializer)
     }
@@ -572,7 +572,7 @@ extension Float16 {
     }
 
     package static func notRepresentableError(_ float: Float, at structurePath: StructurePath) -> DeserializationError {
-        DeserializationError.dataCorrupted(at: structurePath, debugDescription: "Number \(float) is not representable as Float16")
+        .dataCorrupted(at: structurePath, message: "Number \(float) is not representable as Float16")
     }
 }
 #endif
@@ -593,17 +593,17 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
 public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     @_lifetime(copy self)
     consuming func beginStruct() throws(DeserializationError) -> StructDeserializer {
-        throw DeserializationError.unsupportedDeserializationType("struct")
+        throw .unsupportedType("struct")
     }
     
     @_lifetime(copy self)
     consuming func beginDictionary() throws(DeserializationError) -> DictionaryDeserializer {
-        throw DeserializationError.unsupportedDeserializationType("dictionary")
+        throw .unsupportedType("dictionary")
     }
     
     @_lifetime(copy self)
     consuming func beginArray() throws(DeserializationError) -> ArrayDeserializer {
-        throw DeserializationError.unsupportedDeserializationType("array")
+        throw .unsupportedType("array")
     }
     
     @_lifetime(copy self)
@@ -621,7 +621,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     consuming func beginEnumCase<Field: DeserializationField>(_ type: Field.Type) throws(DeserializationError) -> EnumCaseDeserializer<Field, StructDeserializer> {
         var base = try self.beginEnumCase()
         guard let fieldDeserializer = try base.nextField() else {
-            throw DeserializationError.dataCorrupted(at: base.structurePath, debugDescription: "Missing enum case")
+            throw .dataCorrupted(at: base.structurePath, message: "Missing enum case")
         }
         let field = try fieldDeserializer.deserialize(Field.self)
         return EnumCaseDeserializer(field: field, base: base)
@@ -679,7 +679,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     ) throws(DeserializationError) -> T {
         var enumDeserializer = try self.beginEnumCase()
         guard var fieldDeserializer = try enumDeserializer.nextField() else {
-            throw DeserializationError.dataCorrupted(at: enumDeserializer.structurePath, debugDescription: "Missing enum case")
+            throw .dataCorrupted(at: enumDeserializer.structurePath, message: "Missing enum case")
         }
         try caseDeserializer(&fieldDeserializer)
         var valuesDeserializer = try enumDeserializer.nextValue().beginStruct()
@@ -689,45 +689,45 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
         return result
     }
     
-    consuming func deserialize(_: Bool.Type) throws(DeserializationError) -> Bool { throw DeserializationError.unsupportedDeserializationType("boolean") }
+    consuming func deserialize(_: Bool.Type) throws(DeserializationError) -> Bool { throw .unsupportedType("boolean") }
     
-    consuming func deserialize(_ type: Int.Type) throws(DeserializationError) -> Int { throw DeserializationError.unsupportedDeserializationType("Int") }
+    consuming func deserialize(_ type: Int.Type) throws(DeserializationError) -> Int { throw .unsupportedType("Int") }
     
-    consuming func deserialize(_ type: Int8.Type) throws(DeserializationError) -> Int8 { throw DeserializationError.unsupportedDeserializationType("Int8") }
+    consuming func deserialize(_ type: Int8.Type) throws(DeserializationError) -> Int8 { throw .unsupportedType("Int8") }
     
-    consuming func deserialize(_ type: Int16.Type) throws(DeserializationError) -> Int16 { throw DeserializationError.unsupportedDeserializationType("Int16") }
+    consuming func deserialize(_ type: Int16.Type) throws(DeserializationError) -> Int16 { throw .unsupportedType("Int16") }
     
-    consuming func deserialize(_ type: Int32.Type) throws(DeserializationError) -> Int32 { throw DeserializationError.unsupportedDeserializationType("Int32") }
+    consuming func deserialize(_ type: Int32.Type) throws(DeserializationError) -> Int32 { throw .unsupportedType("Int32") }
     
-    consuming func deserialize(_ type: Int64.Type) throws(DeserializationError) -> Int64 { throw DeserializationError.unsupportedDeserializationType("Int64") }
+    consuming func deserialize(_ type: Int64.Type) throws(DeserializationError) -> Int64 { throw .unsupportedType("Int64") }
     
-    consuming func deserialize(_ type: Int128.Type) throws(DeserializationError) -> Int128 { throw DeserializationError.unsupportedDeserializationType("Int128") }
+    consuming func deserialize(_ type: Int128.Type) throws(DeserializationError) -> Int128 { throw .unsupportedType("Int128") }
     
-    consuming func deserialize(_ type: UInt.Type) throws(DeserializationError) -> UInt { throw DeserializationError.unsupportedDeserializationType("UInt") }
+    consuming func deserialize(_ type: UInt.Type) throws(DeserializationError) -> UInt { throw .unsupportedType("UInt") }
     
-    consuming func deserialize(_ type: UInt8.Type) throws(DeserializationError) -> UInt8 { throw DeserializationError.unsupportedDeserializationType("UInt8") }
+    consuming func deserialize(_ type: UInt8.Type) throws(DeserializationError) -> UInt8 { throw .unsupportedType("UInt8") }
     
-    consuming func deserialize(_ type: UInt16.Type) throws(DeserializationError) -> UInt16 { throw DeserializationError.unsupportedDeserializationType("UInt16") }
+    consuming func deserialize(_ type: UInt16.Type) throws(DeserializationError) -> UInt16 { throw .unsupportedType("UInt16") }
     
-    consuming func deserialize(_ type: UInt32.Type) throws(DeserializationError) -> UInt32 { throw DeserializationError.unsupportedDeserializationType("UInt32") }
+    consuming func deserialize(_ type: UInt32.Type) throws(DeserializationError) -> UInt32 { throw .unsupportedType("UInt32") }
     
-    consuming func deserialize(_ type: UInt64.Type) throws(DeserializationError) -> UInt64 { throw DeserializationError.unsupportedDeserializationType("UInt64") }
+    consuming func deserialize(_ type: UInt64.Type) throws(DeserializationError) -> UInt64 { throw .unsupportedType("UInt64") }
     
-    consuming func deserialize(_ type: UInt128.Type) throws(DeserializationError) -> UInt128 { throw DeserializationError.unsupportedDeserializationType("UInt128") }
+    consuming func deserialize(_ type: UInt128.Type) throws(DeserializationError) -> UInt128 { throw .unsupportedType("UInt128") }
     
-    consuming func deserialize(_ type: Float.Type) throws(DeserializationError) -> Float { throw DeserializationError.unsupportedDeserializationType("Float") }
+    consuming func deserialize(_ type: Float.Type) throws(DeserializationError) -> Float { throw .unsupportedType("Float") }
     
-    consuming func deserialize(_ type: Double.Type) throws(DeserializationError) -> Double { throw DeserializationError.unsupportedDeserializationType("Double") }
+    consuming func deserialize(_ type: Double.Type) throws(DeserializationError) -> Double { throw .unsupportedType("Double") }
     
     consuming func deserialize(_: String.Type) throws(DeserializationError) -> String {
         try deserializeString(String.Visitor())
     }
     
     @_lifetime(copy self)
-    consuming func deserializeString<V: DeserializationStringVisitor & ~Copyable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue { throw DeserializationError.unsupportedDeserializationType("string") }
+    consuming func deserializeString<V: DeserializationStringVisitor & ~Copyable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue { throw .unsupportedType("string") }
 
     @_lifetime(self: copy self)
-    mutating func deserializeNil() throws(DeserializationError) -> Bool { throw DeserializationError.unsupportedDeserializationType("nil") }
+    mutating func deserializeNil() throws(DeserializationError) -> Bool { throw .unsupportedType("nil") }
     
     consuming func skip() throws(DeserializationError) {
         _ = try self.deserializeAny(CommonPrimitiveVisitor())
@@ -736,10 +736,10 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     var supportsDeserializeAny: Bool { false }
     
     @_lifetime(copy self)
-    consuming func deserializeAny<V: CommonDeserializationVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue  { throw DeserializationError.unsupportedDeserializationType("any") }
+    consuming func deserializeAny<V: CommonDeserializationVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue  { throw .unsupportedType("any") }
     
     //    @_lifetime(self: copy self)
-    //    mutating func deserializePrimitive() throws(DeserializationError) -> CommonSerializationPrimitive { throw DeserializationError.unsupportedDeserializationType("primitive") }
+    //    mutating func deserializePrimitive() throws(DeserializationError) -> CommonSerializationPrimitive { throw .unsupportedType("primitive") }
     
     
     /// Deserialize a value using a visitor, with a hint that a collection of bytes is expected in the serialized data.
@@ -749,37 +749,37 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     /// - returns: The value created by the `visitor`.
     /// - throws: TBD. An error thrown by the `visitor`. Others?
     @_lifetime(copy self)
-    consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue  { throw DeserializationError.unsupportedDeserializationType("bytes") }
+    consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue  { throw .unsupportedType("bytes") }
 }
 
 public extension CommonDeserializationVisitor where Self: ~Copyable & ~Escapable {
     @_lifetime(deserializer: copy deserializer)
     @_lifetime(immortal)
     func visit(deserializer: inout some CommonDictionaryDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> DeserializedValue {
-        throw DeserializationError.unsupportedDeserializationType("dictionary")
+        throw .unsupportedType("dictionary")
     }
     
     @_lifetime(deserializer: copy deserializer)
     @_lifetime(immortal)
     func visit(deserializer: inout some CommonArrayDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> DeserializedValue {
-        throw DeserializationError.unsupportedDeserializationType("sequence")
+        throw .unsupportedType("sequence")
     }
 
     @_lifetime(immortal)
     func visitNone() throws(DeserializationError) -> DeserializedValue {
-        throw DeserializationError.unsupportedDeserializationType("none")
+        throw .unsupportedType("none")
     }
     
     // A conformer of just DeserializationBytesVisitor or DeserializationStringVisitor is expected to implement these methods, but a general CommonDeserializationVisitor does not.
     
     @_lifetime(immortal)
     func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-        throw DeserializationError.unsupportedDeserializationType("UTF8 string bytes")
+        throw .unsupportedType("UTF8 string bytes")
     }
     
     @_lifetime(immortal)
     func visitBytes(_ span: RawSpan) throws(DeserializationError) -> DeserializedValue {
-        throw DeserializationError.unsupportedDeserializationType("bytes")
+        throw .unsupportedType("bytes")
     }
 }
 
@@ -792,7 +792,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     @_disfavoredOverload
     consuming func deserialize<D: Decodable>(_: D.Type) throws(DeserializationError) -> D {
         guard self.supportsDeserializeAny else {
-            throw DeserializationError.unsupportedDeserializationType("any")
+            throw .unsupportedType("any")
         }
         
         let visitor = CommonPrimitiveVisitor()
@@ -804,7 +804,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
             return try D(from: deserializer)
         } catch {
             // TODO: Wrap error better.
-            throw DeserializationError.unsupportedDeserializationType("Failed to deserialize \(D.self): \(error)")
+            throw .unsupportedType("Failed to deserialize \(D.self): \(error)")
         }
     }
 }

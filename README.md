@@ -115,7 +115,7 @@ extension RGBColor: CommonDeserializable {
     static func deserialize(from deserializer: consuming some (CommonDeserializer & ~Copyable & ~Escapable)) throws(DeserializationError) -> RGBColor {
         let string = try deserializer.deserialize(String.self)
         guard string.utf8.count == 7, string.first == "#", let value = UInt32(string.dropFirst(), radix: 16) else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Expected a color in #RRGGBB format, found \(string)")
+            throw .dataCorrupted(message: "Expected a color in #RRGGBB format, found \(string)")
         }
         return RGBColor(red: UInt8(value >> 16 & 0xFF), green: UInt8(value >> 8 & 0xFF), blue: UInt8(value & 0xFF))
     }

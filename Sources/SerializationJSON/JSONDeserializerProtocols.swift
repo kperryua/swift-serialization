@@ -477,7 +477,7 @@ extension RawRepresentable where Self: JSONDeserializable, RawValue: JSONDeseria
     public static func deserialize<D: JSONDeserializerProtocol & ~Copyable & ~Escapable>(from deserializer: consuming D) throws(DeserializationError) -> Self {
         let rawValue = try deserializer.deserialize(RawValue.self)
         guard let result = Self(rawValue: rawValue) else {
-            throw DeserializationError.dataCorrupted(debugDescription: "Invalid raw value \(rawValue) for type \(Self.self)")
+            throw .dataCorrupted(message: "Invalid raw value \(rawValue) for type \(Self.self)")
         }
         return result
     }
@@ -495,13 +495,13 @@ extension InlineArray: JSONDeserializable where Element: JSONDeserializable & ~C
             while let elementDeserializer = try arrayDeserializer.nextElement() {
                 total &+= 1
                 // TODO: Error.
-                guard total <= Self.count else { throw DeserializationError.dataCorrupted() }
+                guard total <= Self.count else { throw .dataCorrupted() }
                 let element = try elementDeserializer.deserialize(Element.self)
                 outputSpan.append(element)
             }
             guard total == Self.count else {
                 // TODO: Error.
-                throw DeserializationError.dataCorrupted()
+                throw .dataCorrupted()
             }
         })
         try arrayDeserializer.finish()
@@ -517,8 +517,8 @@ extension Range: JSONDeserializable where Bound: JSONDeserializable {
         try arrayDeserializer.finish()
         
         guard lowerBound <= upperBound else {
-            throw DeserializationError.dataCorrupted(
-              debugDescription: "Cannot initialize \(Range.self) with a lowerBound (\(lowerBound)) greater than upperBound (\(upperBound))"
+            throw .dataCorrupted(
+              message: "Cannot initialize \(Range.self) with a lowerBound (\(lowerBound)) greater than upperBound (\(upperBound))"
             )
         }
         return self.init(uncheckedBounds: (lower: lowerBound, upper: upperBound))

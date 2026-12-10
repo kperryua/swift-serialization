@@ -216,7 +216,7 @@ struct StructurePathKeyRepresentationTests {
                 static func field(for key: UTF8Span) throws(DeserializationError) -> Self {
                     switch UTF8SpanComparator(key) {
                     case "name": .name
-                    default: throw DeserializationError.unknownKey(key)
+                    default: throw .unknownKey(key)
                     }
                 }
             }

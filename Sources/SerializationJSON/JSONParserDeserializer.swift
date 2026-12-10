@@ -777,7 +777,7 @@ extension JSONParserDeserializer {
             case .json(let error):
                 throw error.at(self.structurePath)
             case .deserialization(let error):
-                throw error.addingIfNecessary(structurePath: self.structurePath)
+                throw error.settingStructurePathIfAbsent(self.structurePath)
             }
         }
     }
@@ -799,7 +799,7 @@ extension JSONParserDeserializer {
             case .json(let error):
                 throw error.at(self.structurePath)
             case .deserialization(let error):
-                throw error.addingIfNecessary(structurePath: self.structurePath)
+                throw error.settingStructurePathIfAbsent(self.structurePath)
             }
         }
     }

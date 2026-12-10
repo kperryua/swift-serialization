@@ -40,7 +40,7 @@ extension JSONPass {
                 }
 
                 guard let glossary = glossary else {
-                    throw DeserializationError.keyNotFound("glossary")
+                    throw .keyNotFound("glossary")
                 }
 
                 return Test1(glossary: glossary)
@@ -80,10 +80,10 @@ extension JSONPass {
                     }
 
                     guard let title = title else {
-                        throw DeserializationError.keyNotFound("title")
+                        throw .keyNotFound("title")
                     }
                     guard let glossDiv = glossDiv else {
-                        throw DeserializationError.keyNotFound("glossDiv")
+                        throw .keyNotFound("glossDiv")
                     }
 
                     return Glossary(title: title, glossDiv: glossDiv)
@@ -125,10 +125,10 @@ extension JSONPass {
                     }
 
                     guard let title = title else {
-                        throw DeserializationError.keyNotFound("title")
+                        throw .keyNotFound("title")
                     }
                     guard let glossList = glossList else {
-                        throw DeserializationError.keyNotFound("glossList")
+                        throw .keyNotFound("glossList")
                     }
 
                     return GlossDiv(title: title, glossList: glossList)
@@ -165,7 +165,7 @@ extension JSONPass {
                     }
 
                     guard let glossEntry = glossEntry else {
-                        throw DeserializationError.keyNotFound("glossEntry")
+                        throw .keyNotFound("glossEntry")
                     }
 
                     return GlossList(glossEntry: glossEntry)
@@ -227,13 +227,13 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let id = id else { throw DeserializationError.keyNotFound("id") }
-                    guard let sortAs = sortAs else { throw DeserializationError.keyNotFound("sortAs") }
-                    guard let glossTerm = glossTerm else { throw DeserializationError.keyNotFound("glossTerm") }
-                    guard let acronym = acronym else { throw DeserializationError.keyNotFound("acronym") }
-                    guard let abbrev = abbrev else { throw DeserializationError.keyNotFound("abbrev") }
-                    guard let glossDef = glossDef else { throw DeserializationError.keyNotFound("glossDef") }
-                    guard let glossSee = glossSee else { throw DeserializationError.keyNotFound("glossSee") }
+                    guard let id = id else { throw .keyNotFound("id") }
+                    guard let sortAs = sortAs else { throw .keyNotFound("sortAs") }
+                    guard let glossTerm = glossTerm else { throw .keyNotFound("glossTerm") }
+                    guard let acronym = acronym else { throw .keyNotFound("acronym") }
+                    guard let abbrev = abbrev else { throw .keyNotFound("abbrev") }
+                    guard let glossDef = glossDef else { throw .keyNotFound("glossDef") }
+                    guard let glossSee = glossSee else { throw .keyNotFound("glossSee") }
 
                     return GlossEntry(id: id, sortAs: sortAs, glossTerm: glossTerm, acronym: acronym, abbrev: abbrev, glossDef: glossDef, glossSee: glossSee)
                 }
@@ -279,10 +279,10 @@ extension JSONPass {
                     }
 
                     guard let para = para else {
-                        throw DeserializationError.keyNotFound("para")
+                        throw .keyNotFound("para")
                     }
                     guard let glossSeeAlso = glossSeeAlso else {
-                        throw DeserializationError.keyNotFound("glossSeeAlso")
+                        throw .keyNotFound("glossSeeAlso")
                     }
 
                     return GlossDef(para: para, glossSeeAlso: glossSeeAlso)
@@ -318,7 +318,7 @@ extension JSONPass {
                 }
 
                 guard let menu = menu else {
-                    throw DeserializationError.keyNotFound("menu")
+                    throw .keyNotFound("menu")
                 }
 
                 return Test2(menu: menu)
@@ -356,13 +356,13 @@ extension JSONPass {
                     }
 
                     guard let id = id else {
-                        throw DeserializationError.keyNotFound("id")
+                        throw .keyNotFound("id")
                     }
                     guard let value = value else {
-                        throw DeserializationError.keyNotFound("value")
+                        throw .keyNotFound("value")
                     }
                     guard let popup = popup else {
-                        throw DeserializationError.keyNotFound("popup")
+                        throw .keyNotFound("popup")
                     }
 
                     return Menu(id: id, value: value, popup: popup)
@@ -396,7 +396,7 @@ extension JSONPass {
                     }
 
                     guard let menuitem = menuitem else {
-                        throw DeserializationError.keyNotFound("menuitem")
+                        throw .keyNotFound("menuitem")
                     }
 
                     return Popup(menuitem: menuitem)
@@ -431,10 +431,10 @@ extension JSONPass {
                     }
 
                     guard let value = value else {
-                        throw DeserializationError.keyNotFound("value")
+                        throw .keyNotFound("value")
                     }
                     guard let onclick = onclick else {
-                        throw DeserializationError.keyNotFound("onclick")
+                        throw .keyNotFound("onclick")
                     }
 
                     return Menuitem(value: value, onclick: onclick)
@@ -470,7 +470,7 @@ extension JSONPass {
                 }
 
                 guard let widget = widget else {
-                    throw DeserializationError.keyNotFound("widget")
+                    throw .keyNotFound("widget")
                 }
 
                 return Test3(widget: widget)
@@ -512,10 +512,10 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let debug = debug else { throw DeserializationError.keyNotFound("debug") }
-                    guard let window = window else { throw DeserializationError.keyNotFound("window") }
-                    guard let image = image else { throw DeserializationError.keyNotFound("image") }
-                    guard let text = text else { throw DeserializationError.keyNotFound("text") }
+                    guard let debug = debug else { throw .keyNotFound("debug") }
+                    guard let window = window else { throw .keyNotFound("window") }
+                    guard let image = image else { throw .keyNotFound("image") }
+                    guard let text = text else { throw .keyNotFound("text") }
 
                     return Widget(debug: debug, window: window, image: image, text: text)
                 }
@@ -562,11 +562,11 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let src = src else { throw DeserializationError.keyNotFound("src") }
-                    guard let name = name else { throw DeserializationError.keyNotFound("name") }
-                    guard let hOffset = hOffset else { throw DeserializationError.keyNotFound("hOffset") }
-                    guard let vOffset = vOffset else { throw DeserializationError.keyNotFound("vOffset") }
-                    guard let alignment = alignment else { throw DeserializationError.keyNotFound("alignment") }
+                    guard let src = src else { throw .keyNotFound("src") }
+                    guard let name = name else { throw .keyNotFound("name") }
+                    guard let hOffset = hOffset else { throw .keyNotFound("hOffset") }
+                    guard let vOffset = vOffset else { throw .keyNotFound("vOffset") }
+                    guard let alignment = alignment else { throw .keyNotFound("alignment") }
 
                     return Image(src: src, name: name, hOffset: hOffset, vOffset: vOffset, alignment: alignment)
                 }
@@ -625,14 +625,14 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let data = data else { throw DeserializationError.keyNotFound("data") }
-                    guard let size = size else { throw DeserializationError.keyNotFound("size") }
-                    guard let style = style else { throw DeserializationError.keyNotFound("style") }
-                    guard let name = name else { throw DeserializationError.keyNotFound("name") }
-                    guard let hOffset = hOffset else { throw DeserializationError.keyNotFound("hOffset") }
-                    guard let vOffset = vOffset else { throw DeserializationError.keyNotFound("vOffset") }
-                    guard let alignment = alignment else { throw DeserializationError.keyNotFound("alignment") }
-                    guard let onMouseUp = onMouseUp else { throw DeserializationError.keyNotFound("onMouseUp") }
+                    guard let data = data else { throw .keyNotFound("data") }
+                    guard let size = size else { throw .keyNotFound("size") }
+                    guard let style = style else { throw .keyNotFound("style") }
+                    guard let name = name else { throw .keyNotFound("name") }
+                    guard let hOffset = hOffset else { throw .keyNotFound("hOffset") }
+                    guard let vOffset = vOffset else { throw .keyNotFound("vOffset") }
+                    guard let alignment = alignment else { throw .keyNotFound("alignment") }
+                    guard let onMouseUp = onMouseUp else { throw .keyNotFound("onMouseUp") }
 
                     return Text(data: data, size: size, style: style, name: name, hOffset: hOffset, vOffset: vOffset, alignment: alignment, onMouseUp: onMouseUp)
                 }
@@ -679,10 +679,10 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let title = title else { throw DeserializationError.keyNotFound("title") }
-                    guard let name = name else { throw DeserializationError.keyNotFound("name") }
-                    guard let width = width else { throw DeserializationError.keyNotFound("width") }
-                    guard let height = height else { throw DeserializationError.keyNotFound("height") }
+                    guard let title = title else { throw .keyNotFound("title") }
+                    guard let name = name else { throw .keyNotFound("name") }
+                    guard let width = width else { throw .keyNotFound("width") }
+                    guard let height = height else { throw .keyNotFound("height") }
 
                     return Window(title: title, name: name, width: width, height: height)
                 }
@@ -723,7 +723,7 @@ extension JSONPass {
                 }
 
                 guard let webApp = webApp else {
-                    throw DeserializationError.keyNotFound("webApp")
+                    throw .keyNotFound("webApp")
                 }
 
                 return Test4(webApp: webApp)
@@ -767,9 +767,9 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let servlet = servlet else { throw DeserializationError.keyNotFound("servlet") }
-                    guard let servletMapping = servletMapping else { throw DeserializationError.keyNotFound("servletMapping") }
-                    guard let taglib = taglib else { throw DeserializationError.keyNotFound("taglib") }
+                    guard let servlet = servlet else { throw .keyNotFound("servlet") }
+                    guard let servletMapping = servletMapping else { throw .keyNotFound("servletMapping") }
+                    guard let taglib = taglib else { throw .keyNotFound("taglib") }
 
                     return WebApp(servlet: servlet, servletMapping: servletMapping, taglib: taglib)
                 }
@@ -814,8 +814,8 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let servletName = servletName else { throw DeserializationError.keyNotFound("servletName") }
-                    guard let servletClass = servletClass else { throw DeserializationError.keyNotFound("servletClass") }
+                    guard let servletName = servletName else { throw .keyNotFound("servletName") }
+                    guard let servletClass = servletClass else { throw .keyNotFound("servletClass") }
 
                     return Servlet(servletName: servletName, servletClass: servletClass, initParam: initParam)
                 }
@@ -1317,11 +1317,11 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let cofaxCDS = cofaxCDS else { throw DeserializationError.keyNotFound("cofaxCDS") }
-                    guard let cofaxEmail = cofaxEmail else { throw DeserializationError.keyNotFound("cofaxEmail") }
-                    guard let cofaxAdmin = cofaxAdmin else { throw DeserializationError.keyNotFound("cofaxAdmin") }
-                    guard let fileServlet = fileServlet else { throw DeserializationError.keyNotFound("fileServlet") }
-                    guard let cofaxTools = cofaxTools else { throw DeserializationError.keyNotFound("cofaxTools") }
+                    guard let cofaxCDS = cofaxCDS else { throw .keyNotFound("cofaxCDS") }
+                    guard let cofaxEmail = cofaxEmail else { throw .keyNotFound("cofaxEmail") }
+                    guard let cofaxAdmin = cofaxAdmin else { throw .keyNotFound("cofaxAdmin") }
+                    guard let fileServlet = fileServlet else { throw .keyNotFound("fileServlet") }
+                    guard let cofaxTools = cofaxTools else { throw .keyNotFound("cofaxTools") }
 
                     return ServletMapping(cofaxCDS: cofaxCDS, cofaxEmail: cofaxEmail, cofaxAdmin: cofaxAdmin, fileServlet: fileServlet, cofaxTools: cofaxTools)
                 }
@@ -1363,8 +1363,8 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let taglibURI = taglibURI else { throw DeserializationError.keyNotFound("taglibURI") }
-                    guard let taglibLocation = taglibLocation else { throw DeserializationError.keyNotFound("taglibLocation") }
+                    guard let taglibURI = taglibURI else { throw .keyNotFound("taglibURI") }
+                    guard let taglibLocation = taglibLocation else { throw .keyNotFound("taglibLocation") }
 
                     return Taglib(taglibURI: taglibURI, taglibLocation: taglibLocation)
                 }
@@ -1403,7 +1403,7 @@ extension JSONPass {
                 }
 
                 guard let image = image else {
-                    throw DeserializationError.keyNotFound("image")
+                    throw .keyNotFound("image")
                 }
 
                 return Test5(image: image)
@@ -1456,11 +1456,11 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let width = width else { throw DeserializationError.keyNotFound("width") }
-                    guard let height = height else { throw DeserializationError.keyNotFound("height") }
-                    guard let title = title else { throw DeserializationError.keyNotFound("title") }
-                    guard let thumbnail = thumbnail else { throw DeserializationError.keyNotFound("thumbnail") }
-                    guard let ids = ids else { throw DeserializationError.keyNotFound("ids") }
+                    guard let width = width else { throw .keyNotFound("width") }
+                    guard let height = height else { throw .keyNotFound("height") }
+                    guard let title = title else { throw .keyNotFound("title") }
+                    guard let thumbnail = thumbnail else { throw .keyNotFound("thumbnail") }
+                    guard let ids = ids else { throw .keyNotFound("ids") }
 
                     return Image(width: width, height: height, title: title, thumbnail: thumbnail, ids: ids)
                 }
@@ -1508,9 +1508,9 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let url = url else { throw DeserializationError.keyNotFound("url") }
-                    guard let height = height else { throw DeserializationError.keyNotFound("height") }
-                    guard let width = width else { throw DeserializationError.keyNotFound("width") }
+                    guard let url = url else { throw .keyNotFound("url") }
+                    guard let height = height else { throw .keyNotFound("height") }
+                    guard let width = width else { throw .keyNotFound("width") }
 
                     return Thumbnail(url: url, height: height, width: width)
                 }
@@ -1582,14 +1582,14 @@ extension JSONPass {
                     return false
                 }
 
-                guard let precision = precision else { throw DeserializationError.keyNotFound("precision") }
-                guard let latitude = latitude else { throw DeserializationError.keyNotFound("latitude") }
-                guard let longitude = longitude else { throw DeserializationError.keyNotFound("longitude") }
-                guard let address = address else { throw DeserializationError.keyNotFound("address") }
-                guard let city = city else { throw DeserializationError.keyNotFound("city") }
-                guard let state = state else { throw DeserializationError.keyNotFound("state") }
-                guard let zip = zip else { throw DeserializationError.keyNotFound("zip") }
-                guard let country = country else { throw DeserializationError.keyNotFound("country") }
+                guard let precision = precision else { throw .keyNotFound("precision") }
+                guard let latitude = latitude else { throw .keyNotFound("latitude") }
+                guard let longitude = longitude else { throw .keyNotFound("longitude") }
+                guard let address = address else { throw .keyNotFound("address") }
+                guard let city = city else { throw .keyNotFound("city") }
+                guard let state = state else { throw .keyNotFound("state") }
+                guard let zip = zip else { throw .keyNotFound("zip") }
+                guard let country = country else { throw .keyNotFound("country") }
 
                 return Test6Element(precision: precision, latitude: latitude, longitude: longitude, address: address, city: city, state: state, zip: zip, country: country)
             }
@@ -1642,7 +1642,7 @@ extension JSONPass {
                 }
 
                 guard let menu = menu else {
-                    throw DeserializationError.keyNotFound("menu")
+                    throw .keyNotFound("menu")
                 }
 
                 return Test7(menu: menu)
@@ -1676,8 +1676,8 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let header = header else { throw DeserializationError.keyNotFound("header") }
-                    guard let items = items else { throw DeserializationError.keyNotFound("items") }
+                    guard let header = header else { throw .keyNotFound("header") }
+                    guard let items = items else { throw .keyNotFound("items") }
 
                     return Menu(header: header, items: items)
                 }
@@ -1712,7 +1712,7 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let id = id else { throw DeserializationError.keyNotFound("id") }
+                    guard let id = id else { throw .keyNotFound("id") }
 
                     return Item(id: id, label: label)
                 }
@@ -2034,37 +2034,37 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let integer = integer else { throw DeserializationError.keyNotFound("integer") }
-                    guard let real = real else { throw DeserializationError.keyNotFound("real") }
-                    guard let e = e else { throw DeserializationError.keyNotFound("e") }
-                    guard let E = E else { throw DeserializationError.keyNotFound("E") }
-                    guard let empty_key = empty_key else { throw DeserializationError.keyNotFound("empty_key") }
-                    guard let zero = zero else { throw DeserializationError.keyNotFound("zero") }
-                    guard let one = one else { throw DeserializationError.keyNotFound("one") }
-                    guard let space = space else { throw DeserializationError.keyNotFound("space") }
-                    guard let quote = quote else { throw DeserializationError.keyNotFound("quote") }
-                    guard let backslash = backslash else { throw DeserializationError.keyNotFound("backslash") }
-                    guard let controls = controls else { throw DeserializationError.keyNotFound("controls") }
-                    guard let slash = slash else { throw DeserializationError.keyNotFound("slash") }
-                    guard let alpha = alpha else { throw DeserializationError.keyNotFound("alpha") }
-                    guard let ALPHA = ALPHA else { throw DeserializationError.keyNotFound("ALPHA") }
-                    guard let digit = digit else { throw DeserializationError.keyNotFound("digit") }
-                    guard let _0123456789 = _0123456789 else { throw DeserializationError.keyNotFound("_0123456789") }
-                    guard let special = special else { throw DeserializationError.keyNotFound("special") }
-                    guard let hex = hex else { throw DeserializationError.keyNotFound("hex") }
-                    guard let `true` = `true` else { throw DeserializationError.keyNotFound("true") }
-                    guard let `false` = `false` else { throw DeserializationError.keyNotFound("false") }
-                    guard let array = array else { throw DeserializationError.keyNotFound("array") }
-                    guard let object = object else { throw DeserializationError.keyNotFound("object") }
-                    guard let address = address else { throw DeserializationError.keyNotFound("address") }
-                    guard let url = url else { throw DeserializationError.keyNotFound("url") }
-                    guard let comment = comment else { throw DeserializationError.keyNotFound("comment") }
-                    guard let special_sequences_key = special_sequences_key else { throw DeserializationError.keyNotFound("special_sequences_key") }
-                    guard let spaced = spaced else { throw DeserializationError.keyNotFound("spaced") }
-                    guard let compact = compact else { throw DeserializationError.keyNotFound("compact") }
-                    guard let jsontext = jsontext else { throw DeserializationError.keyNotFound("jsontext") }
-                    guard let quotes = quotes else { throw DeserializationError.keyNotFound("quotes") }
-                    guard let escapedKey = escapedKey else { throw DeserializationError.keyNotFound("escapedKey") }
+                    guard let integer = integer else { throw .keyNotFound("integer") }
+                    guard let real = real else { throw .keyNotFound("real") }
+                    guard let e = e else { throw .keyNotFound("e") }
+                    guard let E = E else { throw .keyNotFound("E") }
+                    guard let empty_key = empty_key else { throw .keyNotFound("empty_key") }
+                    guard let zero = zero else { throw .keyNotFound("zero") }
+                    guard let one = one else { throw .keyNotFound("one") }
+                    guard let space = space else { throw .keyNotFound("space") }
+                    guard let quote = quote else { throw .keyNotFound("quote") }
+                    guard let backslash = backslash else { throw .keyNotFound("backslash") }
+                    guard let controls = controls else { throw .keyNotFound("controls") }
+                    guard let slash = slash else { throw .keyNotFound("slash") }
+                    guard let alpha = alpha else { throw .keyNotFound("alpha") }
+                    guard let ALPHA = ALPHA else { throw .keyNotFound("ALPHA") }
+                    guard let digit = digit else { throw .keyNotFound("digit") }
+                    guard let _0123456789 = _0123456789 else { throw .keyNotFound("_0123456789") }
+                    guard let special = special else { throw .keyNotFound("special") }
+                    guard let hex = hex else { throw .keyNotFound("hex") }
+                    guard let `true` = `true` else { throw .keyNotFound("true") }
+                    guard let `false` = `false` else { throw .keyNotFound("false") }
+                    guard let array = array else { throw .keyNotFound("array") }
+                    guard let object = object else { throw .keyNotFound("object") }
+                    guard let address = address else { throw .keyNotFound("address") }
+                    guard let url = url else { throw .keyNotFound("url") }
+                    guard let comment = comment else { throw .keyNotFound("comment") }
+                    guard let special_sequences_key = special_sequences_key else { throw .keyNotFound("special_sequences_key") }
+                    guard let spaced = spaced else { throw .keyNotFound("spaced") }
+                    guard let compact = compact else { throw .keyNotFound("compact") }
+                    guard let jsontext = jsontext else { throw .keyNotFound("jsontext") }
+                    guard let quotes = quotes else { throw .keyNotFound("quotes") }
+                    guard let escapedKey = escapedKey else { throw .keyNotFound("escapedKey") }
 
                     return SpecialCases(
                         integer: integer,
@@ -2167,7 +2167,7 @@ extension JSONPass {
                 }
 
                 guard let query = query else {
-                    throw DeserializationError.keyNotFound("query")
+                    throw .keyNotFound("query")
                 }
 
                 return Test12(query: query)
@@ -2198,7 +2198,7 @@ extension JSONPass {
                     }
 
                     guard let pages = pages else {
-                        throw DeserializationError.keyNotFound("pages")
+                        throw .keyNotFound("pages")
                     }
 
                     return Query(pages: pages)
@@ -2234,7 +2234,7 @@ extension JSONPass {
                     }
 
                     guard let the80348 = the80348 else {
-                        throw DeserializationError.keyNotFound("the80348")
+                        throw .keyNotFound("the80348")
                     }
 
                     return Pages(the80348: the80348)
@@ -2276,10 +2276,10 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let pageid = pageid else { throw DeserializationError.keyNotFound("pageid") }
-                    guard let ns = ns else { throw DeserializationError.keyNotFound("ns") }
-                    guard let title = title else { throw DeserializationError.keyNotFound("title") }
-                    guard let langlinks = langlinks else { throw DeserializationError.keyNotFound("langlinks") }
+                    guard let pageid = pageid else { throw .keyNotFound("pageid") }
+                    guard let ns = ns else { throw .keyNotFound("ns") }
+                    guard let title = title else { throw .keyNotFound("title") }
+                    guard let langlinks = langlinks else { throw .keyNotFound("langlinks") }
 
                     return The80348(pageid: pageid, ns: ns, title: title, langlinks: langlinks)
                 }
@@ -2320,8 +2320,8 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let lang = lang else { throw DeserializationError.keyNotFound("lang") }
-                    guard let asterisk = asterisk else { throw DeserializationError.keyNotFound("asterisk") }
+                    guard let lang = lang else { throw .keyNotFound("lang") }
+                    guard let asterisk = asterisk else { throw .keyNotFound("asterisk") }
 
                     return Langlink(lang: lang, asterisk: asterisk)
                 }
@@ -2405,17 +2405,17 @@ extension JSONPass {
                     return false
                 }
 
-                guard let attached = attached else { throw DeserializationError.keyNotFound("attached") }
-                guard let klass = klass else { throw DeserializationError.keyNotFound("klass") }
-                guard let errors = errors else { throw DeserializationError.keyNotFound("errors") }
-                guard let gid = gid else { throw DeserializationError.keyNotFound("gid") }
-                guard let id = id else { throw DeserializationError.keyNotFound("id") }
-                guard let mpid = mpid else { throw DeserializationError.keyNotFound("mpid") }
-                guard let name = name else { throw DeserializationError.keyNotFound("name") }
-                guard let properties = properties else { throw DeserializationError.keyNotFound("properties") }
-                guard let state = state else { throw DeserializationError.keyNotFound("state") }
-                guard let type = type else { throw DeserializationError.keyNotFound("type") }
-                guard let version = version else { throw DeserializationError.keyNotFound("version") }
+                guard let attached = attached else { throw .keyNotFound("attached") }
+                guard let klass = klass else { throw .keyNotFound("klass") }
+                guard let errors = errors else { throw .keyNotFound("errors") }
+                guard let gid = gid else { throw .keyNotFound("gid") }
+                guard let id = id else { throw .keyNotFound("id") }
+                guard let mpid = mpid else { throw .keyNotFound("mpid") }
+                guard let name = name else { throw .keyNotFound("name") }
+                guard let properties = properties else { throw .keyNotFound("properties") }
+                guard let state = state else { throw .keyNotFound("state") }
+                guard let type = type else { throw .keyNotFound("type") }
+                guard let version = version else { throw .keyNotFound("version") }
 
                 return Test15(attached: attached, klass: klass, errors: errors, gid: gid, id: id, mpid: mpid, name: name, properties: properties, state: state, type: type, version: version)
             }
@@ -2479,12 +2479,12 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let klass = klass else { throw DeserializationError.keyNotFound("klass") }
-                    guard let inc = inc else { throw DeserializationError.keyNotFound("inc") }
-                    guard let machine = machine else { throw DeserializationError.keyNotFound("machine") }
-                    guard let new = new else { throw DeserializationError.keyNotFound("new") }
-                    guard let time = time else { throw DeserializationError.keyNotFound("time") }
-                    guard let timeSecond = timeSecond else { throw DeserializationError.keyNotFound("timeSecond") }
+                    guard let klass = klass else { throw .keyNotFound("klass") }
+                    guard let inc = inc else { throw .keyNotFound("inc") }
+                    guard let machine = machine else { throw .keyNotFound("machine") }
+                    guard let new = new else { throw .keyNotFound("new") }
+                    guard let time = time else { throw .keyNotFound("time") }
+                    guard let timeSecond = timeSecond else { throw .keyNotFound("timeSecond") }
 
                     return ID(klass: klass, inc: inc, machine: machine, new: new, time: time, timeSecond: timeSecond)
                 }
@@ -2562,9 +2562,9 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let mpid = mpid else { throw DeserializationError.keyNotFound("mpid") }
-                    guard let type = type else { throw DeserializationError.keyNotFound("type") }
-                    guard let gid = gid else { throw DeserializationError.keyNotFound("gid") }
+                    guard let mpid = mpid else { throw .keyNotFound("mpid") }
+                    guard let type = type else { throw .keyNotFound("type") }
+                    guard let gid = gid else { throw .keyNotFound("gid") }
 
                     return Self(mpid: mpid, type: type, dbo: dbo, gid: gid, name: name, state: state, apiTimestamp: apiTimestamp, gatewayTimestamp: gatewayTimestamp, eventData: eventData)
                 }
@@ -2643,12 +2643,12 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let id = id else { throw DeserializationError.keyNotFound("id") }
-                    guard let gid = gid else { throw DeserializationError.keyNotFound("gid") }
-                    guard let mpid = mpid else { throw DeserializationError.keyNotFound("mpid") }
-                    guard let name = name else { throw DeserializationError.keyNotFound("name") }
-                    guard let type = type else { throw DeserializationError.keyNotFound("type") }
-                    guard let version = version else { throw DeserializationError.keyNotFound("version") }
+                    guard let id = id else { throw .keyNotFound("id") }
+                    guard let gid = gid else { throw .keyNotFound("gid") }
+                    guard let mpid = mpid else { throw .keyNotFound("mpid") }
+                    guard let name = name else { throw .keyNotFound("name") }
+                    guard let type = type else { throw .keyNotFound("type") }
+                    guard let version = version else { throw .keyNotFound("version") }
 
                     return DBO(id: id, gid: gid, mpid: mpid, name: name, type: type, version: version)
                 }
@@ -2733,17 +2733,17 @@ extension JSONPass {
                         return false
                     }
 
-                    guard let apiTimestamp = apiTimestamp else { throw DeserializationError.keyNotFound("apiTimestamp") }
-                    guard let attached = attached else { throw DeserializationError.keyNotFound("attached") }
-                    guard let klass = klass else { throw DeserializationError.keyNotFound("klass") }
-                    guard let errors = errors else { throw DeserializationError.keyNotFound("errors") }
-                    guard let eventData = eventData else { throw DeserializationError.keyNotFound("eventData") }
-                    guard let gatewayTimestamp = gatewayTimestamp else { throw DeserializationError.keyNotFound("gatewayTimestamp") }
-                    guard let gid = gid else { throw DeserializationError.keyNotFound("gid") }
-                    guard let id = id else { throw DeserializationError.keyNotFound("id") }
-                    guard let mpid = mpid else { throw DeserializationError.keyNotFound("mpid") }
-                    guard let properties = properties else { throw DeserializationError.keyNotFound("properties") }
-                    guard let type = type else { throw DeserializationError.keyNotFound("type") }
+                    guard let apiTimestamp = apiTimestamp else { throw .keyNotFound("apiTimestamp") }
+                    guard let attached = attached else { throw .keyNotFound("attached") }
+                    guard let klass = klass else { throw .keyNotFound("klass") }
+                    guard let errors = errors else { throw .keyNotFound("errors") }
+                    guard let eventData = eventData else { throw .keyNotFound("eventData") }
+                    guard let gatewayTimestamp = gatewayTimestamp else { throw .keyNotFound("gatewayTimestamp") }
+                    guard let gid = gid else { throw .keyNotFound("gid") }
+                    guard let id = id else { throw .keyNotFound("id") }
+                    guard let mpid = mpid else { throw .keyNotFound("mpid") }
+                    guard let properties = properties else { throw .keyNotFound("properties") }
+                    guard let type = type else { throw .keyNotFound("type") }
 
                     return State(apiTimestamp: apiTimestamp, attached: attached, klass: klass, errors: errors, eventData: eventData, gatewayTimestamp: gatewayTimestamp, gid: gid, id: id, mpid: mpid, properties: properties, type: type, version: version)
                 }

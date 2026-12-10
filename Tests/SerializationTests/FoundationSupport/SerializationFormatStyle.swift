@@ -96,8 +96,8 @@ public protocol SerializationFormatStyle {
 /// struct MyParseStrategy: SerializationFormatParseStrategy {
 ///     func parse(_ value: String) throws(DeserializationError) -> MyValue {
 ///         guard let result = MyValue(rawString: value) else {
-///             throw DeserializationError.dataCorrupted(
-///                 debugDescription: "Invalid MyValue: \(value)")
+///             throw .dataCorrupted(
+///                 message: "Invalid MyValue: \(value)")
 ///         }
 ///         return result
 ///     }

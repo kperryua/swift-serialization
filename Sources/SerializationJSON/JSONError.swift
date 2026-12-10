@@ -111,16 +111,14 @@ extension JSONError {
     func at(_ path: StructurePath) -> DeserializationError {
         let (description, location) = Self.extractJSONErrorInfo(from: self)
         
-        // TODO: Fix underlyingError
-        return DeserializationError.dataCorrupted(at: path, debugDescription: description, underlyingError: nil, sourceLocation: location)
+        return .dataCorrupted(at: path, sourceLocation: location, message: description)
     }
     
     @usableFromInline
     func at(_ path: StructurePath, serializationValueDescription: String) -> SerializationError {
         let (description, _) = Self.extractJSONErrorInfo(from: self)
         
-        // TODO: Fix underlyingError
-        return SerializationError.init(kind: .invalidValue(valueDescription: serializationValueDescription), structurePath: path, debugDescription: description)
+        return .invalidValue(serializationValueDescription, at: path, message: description)
     }
     
     private static func extractJSONErrorInfo(from jsonError: JSONError) -> (String, DeserializationError.SourceLocation?) {
