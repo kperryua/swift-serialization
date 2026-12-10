@@ -304,7 +304,7 @@ public extension CommonSerializer where Self: ~Copyable & ~Escapable {
 
     @_alwaysEmitIntoClient
     @inline(__always)
-    consuming func serializeDictionary<Key: StructureKeyRepresentable, Value: CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) {
+    consuming func serializeDictionary<Key: SerializationStringKeyRepresentable, Value: CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) {
         var dictSerializer = try beginDictionary(pairCount: dictionary.count)
         for (key, value) in dictionary {
             try key.withSerializationStringUTF8Span { keySpan throws(SerializationError) in

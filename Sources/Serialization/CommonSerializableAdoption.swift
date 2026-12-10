@@ -150,7 +150,7 @@ extension Bool: CommonSerializable {
     }
 }
 
-extension Dictionary: CommonSerializable where Key: StructureKeyRepresentable, Value: CommonSerializable {
+extension Dictionary: CommonSerializable where Key: SerializationStringKeyRepresentable, Value: CommonSerializable {
     @_alwaysEmitIntoClient
     @inline(__always)
     public func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {

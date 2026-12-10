@@ -449,7 +449,7 @@ public struct JSONDirectSerializer: JSONSerializerProtocol, ~Copyable, ~Escapabl
     }
     
     @inlinable
-    public consuming func serialize<Key: StructureKeyRepresentable, Value: JSONSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) -> Void {
+    public consuming func serialize<Key: SerializationStringKeyRepresentable, Value: JSONSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) -> Void {
         var dictSerializer = try beginDictionary()
         for (key, value) in dictionary {
             try key.withSerializationStringUTF8Span { utf8Span throws(SerializationError) in
@@ -460,7 +460,7 @@ public struct JSONDirectSerializer: JSONSerializerProtocol, ~Copyable, ~Escapabl
     }
     
     @inlinable
-    public consuming func serialize<Key: StructureKeyRepresentable, Value: JSONSerializable & CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) -> Void {
+    public consuming func serialize<Key: SerializationStringKeyRepresentable, Value: JSONSerializable & CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) -> Void {
         var dictSerializer = try beginDictionary()
         for (key, value) in dictionary {
             try key.withSerializationStringUTF8Span { utf8Span throws(SerializationError) in

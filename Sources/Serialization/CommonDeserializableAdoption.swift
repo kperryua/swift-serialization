@@ -177,7 +177,7 @@ extension Array: CommonDeserializable where Element: CommonDeserializable {
     }
 }
 
-extension Dictionary: CommonDeserializable where Key: StructureKeyRepresentable, Value: CommonDeserializable {
+extension Dictionary: CommonDeserializable where Key: SerializationStringKeyRepresentable, Value: CommonDeserializable {
     @_alwaysEmitIntoClient
     @inline(__always)
     public static func deserialize(from deserializer: consuming some (CommonDeserializer & ~Copyable & ~Escapable)) throws(DeserializationError) -> Self {

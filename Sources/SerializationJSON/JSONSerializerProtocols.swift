@@ -370,7 +370,7 @@ extension Array: JSONSerializable where Element: JSONSerializable {
     }
 }
 
-extension Dictionary: JSONSerializable where Key: StructureKeyRepresentable, Value: JSONSerializable {
+extension Dictionary: JSONSerializable where Key: SerializationStringKeyRepresentable, Value: JSONSerializable {
     @inlinable
     public func serialize<S: JSONSerializerProtocol & ~Copyable & ~Escapable>(to serializer: consuming S) throws(SerializationError) {
         var dictSerializer = try serializer.beginDictionary(pairCount: count)

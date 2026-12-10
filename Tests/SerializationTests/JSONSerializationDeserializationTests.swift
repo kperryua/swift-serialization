@@ -1852,7 +1852,7 @@ struct JSONSerializationDeserializationTests {
     // TODO: This is taken from the existing test suite, but seems very regression-test-y and not likely something I think we'd test for out the gate.
     @Test func serializationEmptyDictionaryWithNonstringKeyDoesRoundtrip() throws {
         struct Something: JSONSerializable, JSONDeserializable {
-            struct Key: Hashable, StructureKeyRepresentable {
+            struct Key: Hashable, SerializationStringKeyRepresentable {
                 struct KeyDeserializationVisitor: DeserializationStringVisitor {
                     typealias DeserializedValue = Key
                     

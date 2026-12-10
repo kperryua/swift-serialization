@@ -648,14 +648,14 @@ extension StaticString {
     }
 }
 
-public protocol StructureKeyRepresentable: ~Copyable {
+public protocol SerializationStringKeyRepresentable: ~Copyable {
     associatedtype KeyDeserializationVisitor: DeserializationStringVisitor & ~Copyable where KeyDeserializationVisitor.DeserializedValue == Self
     static var serializationStringKeyVisitor: KeyDeserializationVisitor { get }
     
     func withSerializationStringUTF8Span<R, E>(_ body: (UTF8Span) throws(E) -> R) throws(E) -> R
 }
 
-extension String: StructureKeyRepresentable {
+extension String: SerializationStringKeyRepresentable {
     public static var serializationStringKeyVisitor: String.Visitor {
         String.Visitor()
     }
@@ -665,7 +665,7 @@ extension String: StructureKeyRepresentable {
     }
 }
 
-extension Int: StructureKeyRepresentable {
+extension Int: SerializationStringKeyRepresentable {
     public struct KeyDeserializationVisitor: DeserializationStringVisitor {
         public typealias DeserializedValue = Int
         

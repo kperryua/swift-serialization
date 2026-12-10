@@ -992,7 +992,7 @@ struct SerializationTests {
     }
     
     @Test func testSerializationStringKeyRepresentableDictionary() throws {
-        enum Foo: StructureKeyRepresentable, Equatable {
+        enum Foo: SerializationStringKeyRepresentable, Equatable {
             case foo
             
             struct KeyDeserializationVisitor: DeserializationStringVisitor {

@@ -451,7 +451,7 @@ extension Array: JSONDeserializable where Element: JSONDeserializable {
     }
 }
 
-extension Dictionary: JSONDeserializable where Key: StructureKeyRepresentable, Value: JSONDeserializable {
+extension Dictionary: JSONDeserializable where Key: SerializationStringKeyRepresentable, Value: JSONDeserializable {
     @inline(__always)
     @_alwaysEmitIntoClient
     public static func deserialize<D: JSONDeserializerProtocol & ~Copyable & ~Escapable>(from deserializer: consuming D) throws(DeserializationError) -> Self {
