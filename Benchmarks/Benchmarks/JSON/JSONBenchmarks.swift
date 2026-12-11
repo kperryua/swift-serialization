@@ -79,4 +79,5 @@ let benchmarks = {
     registerSerialize("catalog", Catalog.self, data: catalogData)
 
     registerMatrixBenchmarks()
+    registerPrimitiveBenchmarks()
 }
