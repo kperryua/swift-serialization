@@ -12,12 +12,6 @@
 
 import Serialization
 
-#if canImport(CollectionsInternal)
-internal import CollectionsInternal
-#elseif canImport(OrderedCollections)
-internal import OrderedCollections
-#endif
-
 public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
     public typealias Options = JSONDeserializer.Options
     
@@ -72,7 +66,9 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         public typealias ValueDeserializer = JSONPrimitiveDeserializer
         public typealias KeyDeserializer = JSONPrimitiveDeserializer
         
-        internal var dictionary: OrderedDictionary<String, JSONPrimitive>
+        internal let elements: [(key: String, value: JSONPrimitive)]
+        // The index of the next entry to hand out.
+        internal var position = 0
         
         internal let options: Options
         internal let depth: Int
@@ -80,28 +76,14 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         public let capacityHint: Int?
         public let structurePath: StructurePath
         
-        init(elements: some Sequence<(key: String, value: JSONPrimitive)>, options: Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
+        init(elements: [(key: String, value: JSONPrimitive)], options: Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
             // Check depth limit before creating container
             guard depth < JSONPrimitiveDeserializer.maximumRecursionDepth else {
                 throw .dataCorrupted(message: "Too many nested arrays or dictionaries")
             }
             
-            // TODO: I'm not exactly convinced this is right. We're hiding duplicate fields from the client that they would have seen with the parser variant.
-            self.dictionary = OrderedDictionary(elements, uniquingKeysWith: { (existing, new) in existing })
-            self.capacityHint = self.dictionary.count
-            self.options = options
-            self.structurePath = structurePath
-            self.depth = depth + 1
-        }
-        
-        init(dictionary: OrderedDictionary<String, JSONPrimitive>, options: Options, structurePath: StructurePath, depth: Int = 0) throws(DeserializationError) {
-            // Check depth limit before creating container
-            guard depth < JSONPrimitiveDeserializer.maximumRecursionDepth else {
-                throw .dataCorrupted(message: "Too many nested arrays or dictionaries")
-            }
-            
-            self.dictionary = dictionary
-            self.capacityHint = self.dictionary.count
+            self.elements = elements
+            self.capacityHint = elements.count
             self.options = options
             self.structurePath = structurePath
             self.depth = depth + 1
@@ -111,15 +93,16 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         private var pending: (key: String, value: JSONPrimitive)?
         
         private mutating func takeFirst() -> (key: String, value: JSONPrimitive)? {
-            guard let (key, value) = dictionary.elements.first else { return nil }
-            dictionary.elements.removeFirst()
-            return (key, value)
+            guard position < elements.count else { return nil }
+            defer { position += 1 }
+            return elements[position]
         }
         
         public mutating func expectField(required: Bool, matchingClosure: (UTF8Span) -> Bool, optimizedSafeStringKey: JSONSafeStringKey?) throws(DeserializationError) -> JSONPrimitiveDeserializer? {
-            guard let (key, value) = dictionary.elements.first else {
+            guard position < elements.count else {
                 return nil
             }
+            let (key, value) = elements[position]
             
             let matches: Bool
             if let safeStringKey = optimizedSafeStringKey {
@@ -132,7 +115,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
                 return nil
             }
             
-            dictionary.elements.removeFirst()
+            position += 1
             return JSONPrimitiveDeserializer(value: value, options: self.options, structurePath: self.structurePath.appending(key), depth: self.depth)
         }
         
@@ -164,7 +147,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
         
         public mutating func remainingFieldsDeserializer() throws(DeserializationError) -> JSONPrimitiveDeserializer {
             // TODO: Is this the right behavior with regards to the diictionary? Should we empty the dictionary after this?
-            JSONPrimitiveDeserializer(value: .dictionary(Array(self.dictionary)), options: self.options, structurePath: self.structurePath, depth: self.depth)
+            JSONPrimitiveDeserializer(value: .dictionary(Array(self.elements[position...])), options: self.options, structurePath: self.structurePath, depth: self.depth)
         }
         
         public consuming func finish() throws(DeserializationError) { }
