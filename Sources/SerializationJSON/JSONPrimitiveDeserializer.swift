@@ -106,7 +106,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
             
             let matches: Bool
             if let safeStringKey = optimizedSafeStringKey {
-                matches = key == safeStringKey.string.description
+                matches = _utf8BytesEqual(key, safeStringKey.string.description)
             } else {
                 matches = matchingClosure(key.utf8Span)
             }

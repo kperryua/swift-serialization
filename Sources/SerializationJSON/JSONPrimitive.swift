@@ -12,6 +12,20 @@
 
 import Serialization
 
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Bionic)
+import Bionic
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#elseif canImport(ucrt)
+import ucrt
+#elseif canImport(WASILibc)
+import WASILibc
+#endif
+
 public enum JSONPrimitive {
     case string(String)
     case number(Number)
@@ -148,21 +162,25 @@ extension JSONPrimitive: JSONSerializable {
 }
 
 extension JSONPrimitive.Number: Equatable {
-    
+    /// Compares the textual representations byte for byte, which (unlike `String ==`) needs no Unicode normalization tables.
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+        _utf8BytesEqual(lhs.string, rhs.string)
+    }
 }
 
 extension JSONPrimitive: Equatable {
     public static func == (lhs: JSONPrimitive, rhs: JSONPrimitive) -> Bool {
+        // Note: string equality is UTF-8 byte sequence equivalence. This agrees with RFC 8259, but disagrees with JSONDecoder.
         switch (lhs, rhs) {
         case (.null, .null): true
         case (.bool(let b1), .bool(let b2)): b1 == b2
-        case (.string(let s1), .string(let s2)): s1 == s2
+        case (.string(let s1), .string(let s2)): _utf8BytesEqual(s1, s2)
         case (.number(let n1), .number(let n2)): n1 == n2
         case (.array(let a1), .array(let a2)): a1 == a2
         case (.dictionary(let d1), .dictionary(let d2)):
             // TODO: Reconsider what dictionary equality means? Do we require order preservation?
             zip(d1, d2).reduce(true) { (value, next) in
-                let keysEqual = next.0.key == next.1.key
+                let keysEqual = _utf8BytesEqual(next.0.key, next.1.key)
                 let valuesEqual = next.0.value == next.1.value
                 return value && keysEqual && valuesEqual
             }
@@ -1037,3 +1055,21 @@ extension JSONPrimitive: AdaptorEncodableValue {
 }
 #endif
 
+
+/// Whether two strings have the same UTF-8 bytes.
+///
+/// Unlike `String ==`, this doesn't treat canonically equivalent strings as equal, so it needs no Unicode
+/// normalization tables (which Embedded Swift doesn't link by default). RFC 8259 section 8.3 recommends this
+/// comparison for JSON strings.
+@inline(__always)
+internal func _utf8BytesEqual(_ lhs: String, _ rhs: String) -> Bool {
+    let count = lhs.utf8.count
+    guard count == rhs.utf8.count else { return false }
+    guard count > 0 else { return true }
+    let result: Bool? = lhs.utf8.withContiguousStorageIfAvailable { l in
+        rhs.utf8.withContiguousStorageIfAvailable { r in
+            memcmp(l.baseAddress!, r.baseAddress!, count) == 0
+        }
+    } ?? nil
+    return result ?? lhs.utf8.elementsEqual(rhs.utf8)
+}

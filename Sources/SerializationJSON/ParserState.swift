@@ -140,12 +140,11 @@ extension JSONParserDeserializer {
                 case .throw:
                     throw .typeMismatch(expected: "floating point number", found: string)
                 case .convertFromString(let positiveInfinity, let negativeInfinity, let nan):
-                    switch string {
-                    case positiveInfinity: return T.infinity
-                    case negativeInfinity: return -T.infinity
-                    case nan: return T.nan
-                    default: throw .typeMismatch(expected: "floating point number", found: string)
-                    }
+                    // Compare UTF-8 bytes: `String ==` needs the Unicode normalization tables.
+                    if _utf8BytesEqual(string, positiveInfinity) { return T.infinity }
+                    if _utf8BytesEqual(string, negativeInfinity) { return -T.infinity }
+                    if _utf8BytesEqual(string, nan) { return T.nan }
+                    throw .typeMismatch(expected: "floating point number", found: string)
                 }
             }
             
