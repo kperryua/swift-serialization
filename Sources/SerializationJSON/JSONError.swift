@@ -14,7 +14,7 @@ import Serialization
 
 
 @usableFromInline
-enum JSONError: Swift.Error, Equatable {
+enum JSONError: Swift.Error {
     @usableFromInline
     typealias SourceLocation = DeserializationError.SourceLocation
     
