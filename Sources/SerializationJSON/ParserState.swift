@@ -1132,6 +1132,17 @@ extension JSONParserDeserializer {
                 return hasExponent
             }
 
+            /// Scans to the end of the number starting at `startOffset` (the byte after any `-`) and returns the error for it not being representable.
+            @usableFromInline
+            @inline(never)
+            internal mutating func _numberIsNotRepresentableError(startOffset: Int, isNegative: Bool) -> JSONError {
+                _ = _scanRestOfNumberFindingExponent()
+                let string = bytes.extracting(startOffset &- (isNegative ? 1 : 0) ..< readOffset).withUnsafeBytes {
+                    String(decoding: $0, as: UTF8.self)
+                }
+                return JSONError.numberIsNotRepresentableInSwift(parsed: string)
+            }
+
             @inlinable
             @inline(__always)
             @_lifetime(self: copy self)
@@ -1143,6 +1154,10 @@ extension JSONParserDeserializer {
 
                 var result: Result
                 if _fastPath(firstDigit > _0 && firstDigit < numericalUpperBound) {
+                    if !Result.isSigned && isNegative {
+                        // Any non-zero digit makes this negative, however it continues (`-0` is accepted via the leading zero case below).
+                        throw _numberIsNotRepresentableError(startOffset: startOffset, isNegative: true)
+                    }
                     result = Result(truncatingIfNeeded: firstDigit &- _0)
                     if isNegative {
                         result &*= -1
@@ -1201,9 +1216,7 @@ extension JSONParserDeserializer {
                             return .retryAsFloatingPoint
                         }
 
-                        // TODO: Bad `!`
-                        let string = String._tryFromUTF8(bytes.extracting(startOffset ..< readOffset))!
-                        throw JSONError.numberIsNotRepresentableInSwift(parsed: string)
+                        throw _numberIsNotRepresentableError(startOffset: startOffset, isNegative: isNegative)
                     }
                 }
                 // TODO: Investigate weeeird numbers being returned here in Twitter parse!
@@ -1283,6 +1296,11 @@ extension JSONParserDeserializer {
                 let (_, hasExponent) = skipNumber()
                 let endIndex = readOffset
                 
+                // strtod accepts hexadecimal floating point, which JSON doesn't. Number scanning stops at the `x`, which would let strtod read past the end of the number.
+                if let next = peek(), _slowPath(next == UInt8(ascii: "x") || next == UInt8(ascii: "X")) {
+                    throw JSONError.unexpectedCharacter(context: "in number", ascii: next, location: .countingLinesAndColumns(upTo: endIndex, in: bytes))
+                }
+                
                 if isEOF {
                     // Create a null-terminated buffer for the number, since we need a non-number byte after it.
                     let numberLength = endIndex &- startIndex
@@ -1327,11 +1345,11 @@ extension JSONParserDeserializer {
                     // While strtod does set ERANGE in the either case, we don't rely on it because setting errno to 0 first and then check the result is surprisingly expensive. For values "rounded" to infinity, we reject those out of hand. For values "rounded" down to zero, we perform check for any non-zero digits in the input, which turns out to be much faster.
                     if floatingPoint.isFinite {
                         guard floatingPoint != 0 || Self.isTrueZero(numberBuffer) else {
-                            throw JSONError.numberIsNotRepresentableInSwift(parsed: String._tryFromUTF8(numberBuffer) ?? "bad string")
+                            throw JSONError.numberIsNotRepresentableInSwift(parsed: numberBuffer.withUnsafeBytes { String(decoding: $0, as: UTF8.self) })
                         }
                         return floatingPoint
                     } else {
-                        throw JSONError.numberIsNotRepresentableInSwift(parsed: String._tryFromUTF8(numberBuffer) ?? "bad string")
+                        throw JSONError.numberIsNotRepresentableInSwift(parsed: numberBuffer.withUnsafeBytes { String(decoding: $0, as: UTF8.self) })
                     }
                 }
                 throw Self.validateNumber(from: numberBuffer.extracting(unchecked: digitsStartOffset..<numberBuffer.byteCount), fullSource: originalSource, expectingFailure: true)!

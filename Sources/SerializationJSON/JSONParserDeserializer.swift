@@ -783,7 +783,12 @@ extension JSONParserDeserializer {
     
     public consuming func deserializeNumber() throws(DeserializationError) -> JSONPrimitive.Number {
         do throws(_JSONDeserializationError) {
-            _ = try state.reader.consumeWhitespaceAndPeek() ^^ .jsonError
+            switch try state.reader.consumeWhitespaceAndPeek() ^^ .jsonError {
+            case UInt8(ascii: "-"), _asciiNumbers:
+                break
+            default:
+                throw .deserialization(state.deserializationError(expectedTypeDescription: "number"))
+            }
             let start = state.reader.readOffset
             let (_, _) = state.reader.skipNumber()
             let end = state.reader.readOffset
