@@ -749,6 +749,19 @@ struct JSONSerializationDeserializationTests {
         #expect(result2 == "[]")
     }
     
+    @Test func prettyPrintedEmptyContainers() throws {
+        let pretty = JSONSerializer(options: .init(pretty: true))
+        func string(_ value: some JSONSerializable) throws -> String {
+            String(decoding: try pretty.serialize(value), as: UTF8.self)
+        }
+        #expect(try string([Int]()) == "[]")
+        #expect(try string([[Int]]()) == "[]")
+        #expect(try string([[Int](), [1]]) == "[\n  [],\n  [\n    1\n  ]\n]")
+        #expect(try string(["a": [Int]()]) == "{\n  \"a\" : []\n}")
+        #expect(try string([String: Int]()) == "{}")
+        #expect(try string(["a": [String: Int](), "b": [String: Int]()].count) == "2")
+    }
+    
     // TODO: Test Configurations
     //    @Test func serializationTopLevelWithConfiguration() throws {
     //        // RoundTripTypeWithConfiguration is a struct that conforms to RoundTripWithConfiguration

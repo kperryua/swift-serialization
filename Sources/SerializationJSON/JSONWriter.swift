@@ -439,8 +439,10 @@ internal struct JSONWriter: ~Copyable {
         }
     }
     
-    mutating func finishArray() {
-        if pretty {
+    /// An empty array is written as `[]`: its indent was never incremented, so there is nothing to undo.
+    @inline(__always)
+    mutating func finishArray(empty: Bool) {
+        if pretty && !empty {
             write(ascii: ._newline)
             decAndWriteIndent()
         }
@@ -453,15 +455,15 @@ internal struct JSONWriter: ~Copyable {
         }
         
         self.write(ascii: ._openbrace)
-        if pretty {
-            self.write(ascii: ._newline)
-            incIndent()
-        }
     }
     
+    @inline(__always)
     mutating func prepareForObjectKey(first: Bool) {
         if pretty {
-            if !first {
+            if first {
+                self.write(ascii: ._newline)
+                incIndent()
+            } else {
                 self.write(contentsOf: [._comma, ._newline])
             }
             writeIndent()
@@ -478,8 +480,10 @@ internal struct JSONWriter: ~Copyable {
         }
     }
     
-    mutating func finishObject() {
-        if pretty {
+    /// An empty object is written as `{}`: its indent was never incremented, so there is nothing to undo.
+    @inline(__always)
+    mutating func finishObject(empty: Bool) {
+        if pretty && !empty {
             self.write(ascii: ._newline)
             decAndWriteIndent()
         }

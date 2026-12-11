@@ -408,9 +408,9 @@ public struct JSONDirectSerializer: JSONSerializerProtocol, ~Copyable, ~Escapabl
             state.depth -= 1
             throw error.at(self.structurePath, serializationValueDescription: "associated values for enum case named \(String(copying: name))")
         }
-        state.writer.finishObject()
+        state.writer.finishObject(empty: true)
         state.depth -= 1
-        state.writer.finishObject()
+        state.writer.finishObject(empty: false)
     }
     
     /// Writes `{"name":{` for an enum case with associated values and increments the depth for each brace.
@@ -497,7 +497,7 @@ extension JSONDirectSerializer {
         mutating func fillEmptySlot(since start: Int) {
             guard writer.data.count == start else { return }
             if (try? writer.prepareForObject(depth: depth)) != nil {
-                writer.finishObject()
+                writer.finishObject(empty: true)
             }
         }
     }
@@ -595,9 +595,9 @@ extension JSONDirectSerializer {
             if pendingSlot >= 0 {
                 innerSerializer.state.fillEmptySlot(since: pendingSlot)
             }
-            innerSerializer.state.writer.finishObject()
+            innerSerializer.state.writer.finishObject(empty: !serializedFirstKey)
             if closesEnumCase {
-                innerSerializer.state.writer.finishObject()
+                innerSerializer.state.writer.finishObject(empty: false)
                 innerSerializer.state.depth = depth &- 2
             } else {
                 innerSerializer.state.depth = depth &- 1
@@ -692,7 +692,7 @@ extension JSONDirectSerializer {
             if pendingSlot >= 0 {
                 innerSerializer.state.fillEmptySlot(since: pendingSlot)
             }
-            innerSerializer.state.writer.finishArray()
+            innerSerializer.state.writer.finishArray(empty: !serializedFirstValue)
             innerSerializer.state.depth = depth &- 1
         }
 
@@ -731,7 +731,7 @@ extension JSONDirectSerializer {
         
         public consuming func finish() throws(SerializationError) {
             innerSerializer.state.depth &-= 1
-            innerSerializer.state.writer.finishArray()
+            innerSerializer.state.writer.finishArray(empty: first)
         }
     }
 }
