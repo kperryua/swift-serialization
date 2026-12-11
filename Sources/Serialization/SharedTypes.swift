@@ -24,12 +24,6 @@ import ucrt
 import WASILibc
 #endif
 
-#if canImport(CollectionsInternal)
-internal import CollectionsInternal
-#elseif canImport(BasicContainers)
-internal import BasicContainers
-#endif
-
 /// Unsafely discard any lifetime dependency on the `dependent` argument. Return
 /// a value identical to `dependent` with a lifetime dependency on the caller's
 /// borrow scope of the `source` argument.

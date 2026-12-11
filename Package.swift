@@ -22,12 +22,10 @@ var dependencies: [Package.Dependency] = []
 if let useLocalDepsEnv = Context.environment["SWIFTCI_USE_LOCAL_DEPS"], !useLocalDepsEnv.isEmpty {
     let root = useLocalDepsEnv == "1" ? ".." : useLocalDepsEnv
     dependencies += [
-        .package(name: "swift-collections", path: "\(root)/swift-collections"),
         .package(name: "swift-syntax", path: "\(root)/swift-syntax"),
     ]
 } else {
     dependencies += [
-        .package(url: "https://github.com/apple/swift-collections", .upToNextMinor(from: "1.7.0")),
         .package(url: "https://github.com/swiftlang/swift-syntax", "604.0.0"..<"700.0.0"),
     ]
 }
@@ -65,8 +63,6 @@ let package = Package(
             name: "Serialization",
             dependencies: [
                 "SerializationMacros",
-                .product(name: "OrderedCollections", package: "swift-collections"),
-                .product(name: "BasicContainers", package: "swift-collections"),
             ],
             path: "Sources/Serialization",
             swiftSettings: [
@@ -81,8 +77,6 @@ let package = Package(
             dependencies: [
                 "Serialization",
                 "SerializationMacros",
-                .product(name: "OrderedCollections", package: "swift-collections"),
-                .product(name: "BasicContainers", package: "swift-collections"),
             ],
             path: "Sources/SerializationJSON",
             swiftSettings: [
@@ -106,8 +100,6 @@ let package = Package(
             dependencies: [
                 "Serialization",
                 "SerializationJSON",
-                .product(name: "OrderedCollections", package: "swift-collections"),
-                .product(name: "BasicContainers", package: "swift-collections"),
             ],
             path: "Tests/SerializationTests",
             resources: [

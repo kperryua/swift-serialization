@@ -11,7 +11,6 @@
 //===----------------------------------------------------------------------===//
 
 import Benchmark
-import BasicContainers
 import Foundation
 import Serialization
 import SerializationJSON

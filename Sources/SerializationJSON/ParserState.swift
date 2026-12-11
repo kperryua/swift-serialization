@@ -26,12 +26,6 @@ import ucrt
 import WASILibc
 #endif
 
-#if canImport(CollectionsInternal)
-internal import CollectionsInternal
-#elseif canImport(BasicContainers)
-internal import BasicContainers
-#endif
-
 extension JSONParserDeserializer {
     
     /// How far a deserialize has got: the read position, the container depth and the innermost container's path node.

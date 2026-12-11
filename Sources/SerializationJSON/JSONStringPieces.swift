@@ -12,12 +12,6 @@
 
 import Serialization
 
-#if canImport(CollectionsInternal)
-internal import CollectionsInternal
-#elseif canImport(BasicContainers)
-internal import BasicContainers
-#endif
-
 // Deserializing the string at the reader's position as pieces instead of building a `String`.
 //
 // A JSON string with escapes is made of runs of text that are verbatim in the input, and the results of deserializing

@@ -24,7 +24,6 @@ let package = Package(
     platforms: [.macOS("27"), .iOS("27"), .tvOS("27"), .watchOS("27"), .visionOS("27")],  // Should match the parent package
     dependencies: [
         .package(path: ".."),
-        .package(url: "https://github.com/apple/swift-collections", .upToNextMinor(from: "1.7.0")),
         .package(url: "https://github.com/ordo-one/benchmark", from: "1.11.1"),
     ],
     targets: [
@@ -34,8 +33,6 @@ let package = Package(
                 .product(name: "Benchmark", package: "benchmark"),
                 .product(name: "Serialization", package: "swift-serialization"),
                 .product(name: "SerializationJSON", package: "swift-serialization"),
-                .product(name: "BasicContainers", package: "swift-collections"),
-                .product(name: "OrderedCollections", package: "swift-collections"),
             ],
             path: "Benchmarks/JSON",
             resources: [.copy("Resources")],

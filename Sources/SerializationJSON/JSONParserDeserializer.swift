@@ -26,12 +26,6 @@ import ucrt
 import WASILibc
 #endif
 
-#if canImport(CollectionsInternal)
-internal import CollectionsInternal
-#elseif canImport(BasicContainers)
-internal import BasicContainers
-#endif
-
 // TODO: EMBEDDED: Don't use the `final class` Internals type for Embedded only. We shouldn't have the same typed-throws overhead there anyway.
 
 public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Escapable {
