@@ -58,17 +58,15 @@ public struct JSONDeserializer {
     @usableFromInline
     internal func _deserialize<T: JSONDeserializable & ~Copyable>(_ type: T.Type, from bytes: RawSpan, closure: (consuming JSONParserDeserializer) throws(DeserializationError) -> T) throws(DeserializationError) -> T {
         var node = JSONParserDeserializer.StructurePathNode.root
-        return try withUnsafeMutablePointer(to: &node) { ptr throws(DeserializationError) in
-            let localOptions = self.options
-            var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, currentTopStructurePathNode: ptr, utf8Validated: false, options: localOptions)
-            var parserState = JSONParserDeserializer.ParserState(unvalidatedUTF8Span: bytes, progress: MutableRef(&progress))
+        let localOptions = self.options
+        var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, utf8Validated: false, options: localOptions)
+        var parserState = JSONParserDeserializer.ParserState(unvalidatedUTF8Span: bytes, progress: MutableRef(&progress), node: MutableRef(&node))
 
-            let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
+        let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
 
-            try parserState._finishDeserialize()
+        try parserState._finishDeserialize()
 
-            return result
-        }
+        return result
     }
     
     @inlinable
@@ -81,17 +79,15 @@ public struct JSONDeserializer {
     @usableFromInline
     internal func _deserialize<T: CommonDeserializable>(_ type: T.Type, from bytes: RawSpan, closure: (consuming JSONParserDeserializer) throws(DeserializationError) -> T) throws(DeserializationError) -> T {
         var node = JSONParserDeserializer.StructurePathNode.root
-        return try withUnsafeMutablePointer(to: &node) { ptr throws(DeserializationError) in
-            let localOptions = self.options
-            var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, currentTopStructurePathNode: ptr, utf8Validated: false, options: localOptions)
-            var parserState = JSONParserDeserializer.ParserState(unvalidatedUTF8Span: bytes, progress: MutableRef(&progress))
+        let localOptions = self.options
+        var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, utf8Validated: false, options: localOptions)
+        var parserState = JSONParserDeserializer.ParserState(unvalidatedUTF8Span: bytes, progress: MutableRef(&progress), node: MutableRef(&node))
 
-            let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
+        let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
 
-            try parserState._finishDeserialize()
+        try parserState._finishDeserialize()
 
-            return result
-        }
+        return result
     }
 
     @_disfavoredOverload
@@ -105,17 +101,15 @@ public struct JSONDeserializer {
     @usableFromInline
     internal func _deserialize<T: JSONDeserializable & ~Copyable>(_ type: T.Type, from utf8: UTF8Span, closure: (consuming JSONParserDeserializer) throws(DeserializationError) -> T) throws(DeserializationError) -> T {
         var node = JSONParserDeserializer.StructurePathNode.root
-        return try withUnsafeMutablePointer(to: &node) { ptr throws(DeserializationError) in
-            let localOptions = self.options
-            var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, currentTopStructurePathNode: ptr, utf8Validated: true, options: localOptions)
-            var parserState = JSONParserDeserializer.ParserState(utf8: utf8, progress: MutableRef(&progress))
+        let localOptions = self.options
+        var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, utf8Validated: true, options: localOptions)
+        var parserState = JSONParserDeserializer.ParserState(utf8: utf8, progress: MutableRef(&progress), node: MutableRef(&node))
 
-            let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
+        let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
 
-            try parserState._finishDeserialize()
+        try parserState._finishDeserialize()
 
-            return result
-        }
+        return result
     }
     
     @inlinable
@@ -128,17 +122,15 @@ public struct JSONDeserializer {
     @usableFromInline
     internal func _deserialize<T: CommonDeserializable>(_ type: T.Type, from utf8: UTF8Span, closure: (consuming JSONParserDeserializer) throws(DeserializationError) -> T) throws(DeserializationError) -> T {
         var node = JSONParserDeserializer.StructurePathNode.root
-        return try withUnsafeMutablePointer(to: &node) { ptr throws(DeserializationError) in
-            let localOptions = self.options
-            var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, currentTopStructurePathNode: ptr, utf8Validated: true, options: localOptions)
-            var parserState = JSONParserDeserializer.ParserState(utf8: utf8, progress: MutableRef(&progress))
+        let localOptions = self.options
+        var progress = JSONParserDeserializer.ParserProgress(readOffset: 0, depth: 0, utf8Validated: true, options: localOptions)
+        var parserState = JSONParserDeserializer.ParserState(utf8: utf8, progress: MutableRef(&progress), node: MutableRef(&node))
 
-            let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
+        let result = try closure(JSONParserDeserializer(state: parserState.reborrowed()))
 
-            try parserState._finishDeserialize()
+        try parserState._finishDeserialize()
 
-            return result
-        }
+        return result
     }
 
     @_disfavoredOverload

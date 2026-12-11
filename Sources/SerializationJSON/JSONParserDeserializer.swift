@@ -51,7 +51,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
     }
     
     public var structurePath: StructurePath {
-        state.currentTopStructurePathNode.pointee.path
+        state.structurePath
     }
     
     @_lifetime(copy self)
@@ -70,9 +70,8 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         @usableFromInline
         var parserState: ParserState
         
-        // This object's path node lives in the deserializer. `makeCurrentStructurePathNode()` records it as the innermost one while fields are deserialized.
+        // This object's path node. Value deserializers borrow it (`MutableRef`), which keeps this object pinned.
         var pathNode: StructurePathNode
-        let parentNode: UnsafeMutablePointer<StructurePathNode>
         let isMidContainer: Bool
         
         /// What the last call handed out and the container still has to move past.
@@ -89,23 +88,32 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                 
         @usableFromInline
         @_lifetime(copy parserState)
-        init(parserState: consuming ParserState, midContainer: Bool) throws(JSONError) {
-            self.parentNode = parserState.currentTopStructurePathNode
-            self.pathNode = .newDictionaryNode(withParent: parserState.currentTopStructurePathNode)
+        init(parserState: consuming ParserState, midContainer: Bool) throws(DeserializationError) {
+            // The parent's node is reached through the state we were created from. `self.parserState` keeps that handle
+            // (a typed `MutableRef` to the parent's node), so the compiler won't let the parent, or anything above it,
+            // move, be mutated or be destroyed while this container exists. That is what makes the raw `parent` pointer
+            // stored in this container's node valid for as long as this container (and anything below it) can use it.
+            let parent = unsafe withUnsafeMutablePointer(to: &parserState.node.value) { unsafe $0 }
+            self.pathNode = .newDictionaryNode(withParent: parent)
             self.isMidContainer = midContainer
             self.parserState = parserState
-            // Only check depth and increment when creating a new container
-            if !midContainer {
-                // Check depth limit before creating container
-                guard self.parserState.depth < JSONParserDeserializer.maximumRecursionDepth else {
-                    throw JSONError.tooManyNestedArraysOrDictionaries()
+            do throws(JSONError) {
+                // Only check depth and increment when creating a new container
+                if !midContainer {
+                    // Check depth limit before creating container
+                    guard self.parserState.depth < JSONParserDeserializer.maximumRecursionDepth else {
+                        throw JSONError.tooManyNestedArraysOrDictionaries()
+                    }
+                    
+                    self.parserState.depth += 1
+                    
+                    let brace = try self.parserState.reader.consumeWhitespaceAndPeek()
+                    try self.parserState.reader.expectBeginningOfObject(brace)
+                    self.parserState.reader.moveReaderIndex(forwardBy: 1) // consume open brace
                 }
-                
-                self.parserState.depth += 1
-                
-                let brace = try self.parserState.reader.consumeWhitespaceAndPeek()
-                try self.parserState.reader.expectBeginningOfObject(brace)
-                self.parserState.reader.moveReaderIndex(forwardBy: 1) // consume open brace
+            } catch {
+                // The error is at the parent's path, which `self.parserState` still has the node of.
+                throw error.at(self.parserState.structurePath)
             }
         }
         
@@ -117,13 +125,11 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
             .init(options: self.parserState.options)
         }
         
-        /// Records this container's path node as the innermost one in the shared `ParserProgress`.
-        ///
-        /// Errors and child containers read that node to find where they are. A container is a value that can move, so
-        /// its `pathNode` has no fixed address, and every call that can produce either one has to record it first.
+        /// A deserializer for a value inside this object. It borrows this object's node and the reader.
         @inline(__always)
-        mutating func makeCurrentStructurePathNode() {
-            parserState.currentTopStructurePathNode = withUnsafeMutablePointer(to: &pathNode) { $0 }
+        @_lifetime(&self)
+        mutating func childDeserializer(midContainer: Bool = false) -> JSONParserDeserializer {
+            JSONParserDeserializer(state: ParserState(reborrowing: &parserState, node: MutableRef(&pathNode)), midContainer: midContainer)
         }
         
         @inline(__always)
@@ -168,7 +174,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(&self)
         public mutating func expectField(required: Bool, matchingClosure: (UTF8Span) -> Bool, optimizedSafeStringKey: JSONSafeStringKey?) throws(DeserializationError) -> JSONParserDeserializer? {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
                 // The dictionary could be empty.
@@ -207,7 +212,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                 
                 pathNode.setDictionaryKey(sourceKeyBytes)
                 pending = .value(offset: parserState.reader.readOffset)
-                return JSONParserDeserializer(state: parserState.reborrowed())
+                return childDeserializer()
             } catch {
                 throw liftError(error)
             }
@@ -216,7 +221,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         @_lifetime(self: copy self)
         @_lifetime(copy self)
         public mutating func nextField() throws(DeserializationError) -> FieldDeserializer? {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
                 let nextChar = try parserState.reader.consumeWhitespaceAndPeek() ^^ .jsonError
@@ -237,7 +241,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(self: copy self)
         public mutating func nextKey() throws(DeserializationError) -> String? {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
                 let nextChar = try parserState.reader.consumeWhitespaceAndPeek() ^^ .jsonError
@@ -259,7 +262,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(&self)
         public mutating func nextKeyDeserializer() throws(DeserializationError) -> JSONParserDeserializer? {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
                 let nextChar = try parserState.reader.consumeWhitespaceAndPeek() ^^ .jsonError
@@ -272,7 +274,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                     throw .json(JSONError.unexpectedCharacter(context: "at beginning of object key", ascii: nextChar, location: parserState.reader.sourceLocation))
                 }
                 pending = .keyDeserializer(offset: parserState.reader.readOffset)
-                return JSONParserDeserializer(state: parserState.reborrowed())
+                return childDeserializer()
             } catch {
                 throw liftError(error)
             }
@@ -280,12 +282,16 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(&self)
         public mutating func nextValue() throws(DeserializationError) -> JSONParserDeserializer {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 switch pending {
                 case .keyDeserializer(let offset):
                     if parserState.reader.readOffset == offset {
                         try parserState.skipValue() ^^ .deserializationError // The key deserializer deserialized nothing.
+                    }
+                    // The key is the string just read: record it for the value's path.
+                    let keyEnd = parserState.reader.readOffset
+                    if keyEnd &- offset >= 2, parserState.reader.bytes._loadByteUnchecked(offset) == ._quote {
+                        pathNode.setDictionaryKey(parserState.reader.bytes.extracting(unchecked: offset &+ 1 ..< keyEnd &- 1).unsafeBuffer)
                     }
                     let colon = try parserState.reader.consumeWhitespaceAndPeek() ^^ .jsonError
                     guard colon == ._colon else {
@@ -301,7 +307,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                     preconditionFailure("nextValue() must follow nextField(), nextKey() or nextKeyDeserializer()")
                 }
                 pending = .value(offset: parserState.reader.readOffset)
-                return JSONParserDeserializer(state: parserState.reborrowed())
+                return childDeserializer()
             } catch {
                 throw liftError(error)
             }
@@ -309,10 +315,9 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(&self)
         public mutating func remainingFieldsDeserializer() throws(DeserializationError) -> JSONParserDeserializer {
-            makeCurrentStructurePathNode()
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
-                return JSONParserDeserializer(state: parserState.reborrowed(), midContainer: true)
+                return childDeserializer(midContainer: true)
             } catch {
                 throw liftError(error)
             }
@@ -321,8 +326,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         public consuming func finish() throws(DeserializationError) {
             if isMidContainer {
                 // The object itself is finished by whoever started it.
-                makeCurrentStructurePathNode()
-                do throws(_JSONDeserializationError) {
+                    do throws(_JSONDeserializationError) {
                     try settleAfterPreviousField()
                 } catch {
                     throw liftError(error)
@@ -332,7 +336,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                 parserState.reader.moveReaderIndex(forwardBy: 1) // consume close brace
                 parserState.depth -= 1
             }
-            parserState.currentTopStructurePathNode = parentNode
         }        
         /// `finish()` for callers that throw `_JSONDeserializationError`. `^^` can't do this: it can't consume `self` inside its
         /// autoclosure.
@@ -379,28 +382,34 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         @usableFromInline var parserState: ParserState
         var hasNext: Bool
         
-        // This array's path node lives in the deserializer. It is recorded as the innermost path node while elements are deserialized.
+        // This array's path node. Element deserializers borrow it (`MutableRef`), which keeps this array pinned.
         var pathNode: StructurePathNode
-        let parentNode: UnsafeMutablePointer<StructurePathNode>
         var elementPending = false
         var preElementOffset = 0
         
         @_lifetime(copy parserState)
-        init(parserState: consuming ParserState, midContainer: Bool) throws(JSONError) {
-            self.parentNode = parserState.currentTopStructurePathNode
-            self.pathNode = .newArrayNode(withParent: parserState.currentTopStructurePathNode)
+        init(parserState: consuming ParserState, midContainer: Bool) throws(DeserializationError) {
+            // See `DictionaryDeserializer.init(parserState:midContainer:)` for why the raw `parent` pointer is valid.
+            let parent = unsafe withUnsafeMutablePointer(to: &parserState.node.value) { unsafe $0 }
+            self.pathNode = .newArrayNode(withParent: parent)
             self.parserState = parserState
+            self.hasNext = false
             
-            if !midContainer {
-                // Check depth limit before creating container
-                guard self.parserState.depth < JSONParserDeserializer.maximumRecursionDepth else {
-                    throw JSONError.tooManyNestedArraysOrDictionaries()
+            do throws(JSONError) {
+                if !midContainer {
+                    // Check depth limit before creating container
+                    guard self.parserState.depth < JSONParserDeserializer.maximumRecursionDepth else {
+                        throw JSONError.tooManyNestedArraysOrDictionaries()
+                    }
+                    
+                    self.parserState.depth += 1
+                    try self.parserState.parseArrayBeginning()
                 }
-                
-                self.parserState.depth += 1
-                try self.parserState.parseArrayBeginning()
+                hasNext = try self.parserState.prepareForArrayElement(first: true, consumingCloseBracket: false)
+            } catch {
+                // The error is at the parent's path, which `self.parserState` still has the node of.
+                throw error.at(self.parserState.structurePath)
             }
-            hasNext = try self.parserState.prepareForArrayElement(first: true, consumingCloseBracket: false)
         }
         
         public var structurePath: StructurePath {
@@ -409,8 +418,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         
         @_lifetime(&self)
         public mutating func nextElement() throws(DeserializationError) -> JSONParserDeserializer? {
-            // Record this array's node as the innermost one. `self` isn't moved while an element is in use.
-            parserState.currentTopStructurePathNode = withUnsafeMutablePointer(to: &pathNode) { $0 }
             do throws(_JSONDeserializationError) {
                 if elementPending {
                     elementPending = false
@@ -423,7 +430,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                 pathNode.incrementArrayIndex()
                 elementPending = true
                 preElementOffset = parserState.reader.readOffset
-                return JSONParserDeserializer(state: parserState.reborrowed())
+                return JSONParserDeserializer(state: ParserState(reborrowing: &parserState, node: MutableRef(&pathNode)))
             } catch {
                 switch error {
                 case .json(let error): throw error.at(pathNode.path)
@@ -435,7 +442,6 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         public consuming func finish() throws(DeserializationError) {
             while let _ = try self.nextElement() { }
             parserState.finishArray()
-            parserState.currentTopStructurePathNode = parentNode
         }
         
         /// `finish()` for callers that throw `_JSONDeserializationError`. `^^` can't do this: it can't consume `self` inside its
@@ -448,12 +454,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
     
     @_lifetime(copy self)
     public consuming func beginStruct() throws(DeserializationError) -> StructDeserializer {
-        let pathNode = state.currentTopStructurePathNode
-        do throws(JSONError) {
-            return try StructDeserializer(parserState: self.state, midContainer: self.midContainer)
-        } catch {
-            throw error.at(pathNode.pointee.path)
-        }
+        try StructDeserializer(parserState: self.state, midContainer: self.midContainer)
     }
     
     @_lifetime(copy self)
@@ -463,12 +464,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
     
     @_lifetime(copy self)
     public consuming func beginArray() throws(DeserializationError) -> ArrayDeserializer {
-        let pathNode = state.currentTopStructurePathNode
-        do throws(JSONError) {
-            return try ArrayDeserializer(parserState: self.state, midContainer: self.midContainer)
-        } catch {
-            throw error.at(pathNode.pointee.path)
-        }
+        try ArrayDeserializer(parserState: self.state, midContainer: self.midContainer)
     }
     
     
@@ -823,9 +819,9 @@ extension JSONParserDeserializer {
     }
     
     @inline(__always)
-    static func deserializationError(from error: _JSONDeserializationError, at pathNode: UnsafeMutablePointer<StructurePathNode>) -> DeserializationError {
+    static func deserializationError(from error: _JSONDeserializationError, at state: borrowing ParserState) -> DeserializationError {
         switch error {
-        case .json(let error): error.at(pathNode.pointee.path)
+        case .json(let error): error.at(state.structurePath)
         case .deserialization(let error): error
         }
     }
@@ -833,12 +829,11 @@ extension JSONParserDeserializer {
     @_lifetime(copy self)
     public consuming func deserializeAny<V: JSONDeserializationVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue {
         // TODO: Add serialization path
-        let pathNode = state.currentTopStructurePathNode
         let byte: UInt8
         do throws(_JSONDeserializationError) {
             byte = try state.reader.consumeWhitespaceAndPeek() ^^ .jsonError
         } catch {
-            throw Self.deserializationError(from: error, at: pathNode)
+            throw Self.deserializationError(from: error, at: state)
         }
         // Structured a little oddly for the benefit of error ergonomics.
         switch byte {
@@ -875,7 +870,7 @@ extension JSONParserDeserializer {
                 throw .json(JSONError.unexpectedCharacter(ascii: byte, location: state.reader.sourceLocation))
             }
         } catch {
-            throw Self.deserializationError(from: error, at: pathNode)
+            throw Self.deserializationError(from: error, at: state)
         }
     }
     
@@ -960,17 +955,6 @@ extension JSONParserDeserializer {
 }
 
 // StructurePathNode
-
-extension UnsafeMutablePointer<JSONParserDeserializer.StructurePathNode> {
-    @usableFromInline
-    mutating func unwindToParent() {
-        switch self.pointee {
-        case .root: fatalError("Can't unwind serialization path past root")
-        case .array(_, parent: let ptr): self = ptr
-        case .dictionary(_, parent: let ptr): self = ptr
-        }
-    }
-}
 
 extension JSONParserDeserializer {
     // Note: This is a distinct type from JSONParserSerializer.StructurePathNode, because we track dictionary strings as, eventually, RawSpans instead of Strings (ideally) or UTF8Spans. The interpretation of the bytes is also different.
@@ -1200,12 +1184,11 @@ extension JSONParserDeserializer: CommonDeserializer {
     
     @_lifetime(copy self)
     public consuming func deserializeAny<V: CommonDeserializationVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue {
-        let pathNode = state.currentTopStructurePathNode
         let byte: UInt8
         do throws(_JSONDeserializationError) {
             byte = try state.reader.consumeWhitespaceAndPeek() ^^ .jsonError
         } catch {
-            throw Self.deserializationError(from: error, at: pathNode)
+            throw Self.deserializationError(from: error, at: state)
         }
         // Structured a little oddly for the benefit of error ergonomics.
         switch byte {
@@ -1242,7 +1225,7 @@ extension JSONParserDeserializer: CommonDeserializer {
                 throw .json(JSONError.unexpectedCharacter(ascii: byte, location: state.reader.sourceLocation))
             }
         } catch {
-            throw Self.deserializationError(from: error, at: pathNode)
+            throw Self.deserializationError(from: error, at: state)
         }
     }
     
@@ -1259,10 +1242,10 @@ extension JSONParserDeserializer.FieldDeserializer: CommonFieldDeserializer {
 extension JSONParserDeserializer {
     // The generic default would build the serialization path before deserialization. Here it is only built if the value is out of range.
     public consuming func deserialize(_ type: Float16.Type) throws(DeserializationError) -> Float16 {
-        let pathNode = state.currentTopStructurePathNode
-        let float = try self.deserialize(Float.self)
+        // The reborrowed deserializer is consumed, but `self` stays usable for the path.
+        let float = try JSONParserDeserializer(state: self.state.reborrowed()).deserialize(Float.self)
         guard let result = Float16(deserialization: float) else {
-            throw Float16.notRepresentableError(float, at: pathNode.pointee.path)
+            throw Float16.notRepresentableError(float, at: self.structurePath)
         }
         return result
     }

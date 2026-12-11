@@ -28,7 +28,7 @@ import WASILibc
 
 extension JSONParserDeserializer {
     
-    /// How far a deserialize has got: the read position, the container depth and the innermost container's path node.
+    /// How far a deserialize has got: the read position and the container depth.
     ///
     /// The top-level deserialize call owns the only one, and every `ParserState` copy points to it, so a consumed deserializer
     /// needs no write-back. Despite where it appears in the code, this is not just a position in the input.
@@ -36,7 +36,6 @@ extension JSONParserDeserializer {
     internal struct ParserProgress {
         var readOffset: Int
         var depth: Int
-        var currentTopStructurePathNode: UnsafeMutablePointer<StructurePathNode>
         // These don't change while deserialization. They live here to keep the copies of the reader small.
         var utf8Validated: Bool
         var options: JSONDeserializer.Options
@@ -58,22 +57,24 @@ extension JSONParserDeserializer {
             reader.progress.value.options
         }
         
+        // The path node of the innermost container this value is being read from (the root node at top level).
+        // This is a typed, lifetime-checked borrow of the node, which lives in the container (or in the root's frame):
+        // the compiler keeps the container from being moved, mutated or destroyed while this state exists.
         @usableFromInline
-        var currentTopStructurePathNode: UnsafeMutablePointer<StructurePathNode> {
-            get { reader.progress.value.currentTopStructurePathNode }
-            set { reader.progress.value.currentTopStructurePathNode = newValue }
-        }
+        var node: MutableRef<StructurePathNode>
         
         @inlinable
-        @_lifetime(copy span, copy progress)
-        init(unvalidatedUTF8Span span: RawSpan, progress: consuming MutableRef<ParserProgress>) {
+        @_lifetime(copy span, copy progress, copy node)
+        init(unvalidatedUTF8Span span: RawSpan, progress: consuming MutableRef<ParserProgress>, node: consuming MutableRef<StructurePathNode>) {
             self.reader = .init(bytes: span, progress: progress)
+            self.node = node
         }
         
         @inlinable
-        @_lifetime(copy utf8, copy progress)
-        init(utf8: UTF8Span, progress: consuming MutableRef<ParserProgress>) {
+        @_lifetime(copy utf8, copy progress, copy node)
+        init(utf8: UTF8Span, progress: consuming MutableRef<ParserProgress>, node: consuming MutableRef<StructurePathNode>) {
             self.reader = .init(utf8: utf8, progress: progress)
+            self.node = node
         }
         
         /// A state that continues from `other`, which can't be used until this one is gone.
@@ -81,6 +82,15 @@ extension JSONParserDeserializer {
         @_lifetime(&other)
         init(reborrowing other: inout ParserState) {
             self.reader = .init(reborrowing: &other.reader)
+            self.node = MutableRef(&other.node.value)
+        }
+        
+        /// A state that continues from `other`'s reader but is positioned at `node`, a container's own node.
+        @inlinable
+        @_lifetime(&other, copy node)
+        init(reborrowing other: inout ParserState, node: consuming MutableRef<StructurePathNode>) {
+            self.reader = .init(reborrowing: &other.reader)
+            self.node = node
         }
         
         /// A state that continues from this one, which can't be used until the new one is gone.
@@ -92,7 +102,7 @@ extension JSONParserDeserializer {
         
         @usableFromInline
         var structurePath: StructurePath {
-            self.currentTopStructurePathNode.pointee.path
+            self.node.value.path
         }
 
         @inlinable
@@ -271,11 +281,11 @@ extension JSONParserDeserializer {
                 case ._quote:
                     try skipString() ^^ .jsonError
                 case ._openbrace:
-                    var deserializer = try JSONParserDeserializer.StructDeserializer(parserState: self.reborrowed(), midContainer: false) ^^ .jsonError
+                    var deserializer = try JSONParserDeserializer.StructDeserializer(parserState: self.reborrowed(), midContainer: false) ^^ .deserializationError
                     _ = try BlackHoleVisitor().visit(deserializer: &deserializer) ^^ .deserializationError
                     try deserializer.finishAndLiftError()
                 case ._openbracket:
-                    var deserializer = try JSONParserDeserializer.ArrayDeserializer(parserState: self.reborrowed(), midContainer: false) ^^ .jsonError
+                    var deserializer = try JSONParserDeserializer.ArrayDeserializer(parserState: self.reborrowed(), midContainer: false) ^^ .deserializationError
                     _ = try BlackHoleVisitor().visit(deserializer: &deserializer) ^^ .deserializationError
                     try deserializer.finishAndLiftError()
                 case UInt8(ascii: "f"), UInt8(ascii: "t"):
@@ -380,12 +390,9 @@ extension JSONParserDeserializer {
             /// Use this to parse a value outside of a deserialize, where there is no shared `ParserProgress`.
             @inline(__always)
             static func withStandalone<T, E: Error>(bytes: RawSpan, _ body: (inout DocumentReader) throws(E) -> T) throws(E) -> T {
-                var node = StructurePathNode.root
-                return try withUnsafeMutablePointer(to: &node) { (node: UnsafeMutablePointer<StructurePathNode>) throws(E) -> T in
-                    var progress = ParserProgress(readOffset: 0, depth: 0, currentTopStructurePathNode: node, utf8Validated: false, options: JSONDeserializer.Options())
-                    var reader = DocumentReader(bytes: bytes, progress: MutableRef(&progress))
-                    return try body(&reader)
-                }
+                var progress = ParserProgress(readOffset: 0, depth: 0, utf8Validated: false, options: JSONDeserializer.Options())
+                var reader = DocumentReader(bytes: bytes, progress: MutableRef(&progress))
+                return try body(&reader)
             }
 
             @inlinable
