@@ -1116,9 +1116,8 @@ struct JSONSerializationDeserializationTests {
         _testRoundTrip(of: [1, 0] as [UInt8])
     }
     
-    // TODO: This is a bit of a mess. 0x42 is a value accepted by strtof. However, the parser currently considers 'x' *not* a number character (because it's not in JSON). So we attempt to pass into into strtof just address of the single "0" byte. It actually parses the "0x42", though it gives an end ptr after the "0" and we reject the result. But then "validateNumber" is confused because the sole "0" looks like a valid JSON number, so it asserts. I wonder if we'll need to consume all input that looks like it could be something that's parsable by strtof.
-    // TODO: But the "2s" example is concerning as well.
-    @Test(arguments: ["0.", "1e ", "-2.01e- ", "+", "2.01e-1234", "+2.0q", "2s", "NaN", "nan", "Infinity", "inf", "-", /*"0x42",*/ "1.e2"])
+    // TODO: The "2s" example is concerning.
+    @Test(arguments: ["0.", "1e ", "-2.01e- ", "+", "2.01e-1234", "+2.0q", "2s", "NaN", "nan", "Infinity", "inf", "-", "0x42", "1.e2"])
     func invalidJSONNumbersFailAsExpected(json: String) {
         let data = json.data(using: .utf8)!
         #expect(throws: (any Error).self, "Expected error for input \"\(json)\"") {
@@ -1653,6 +1652,53 @@ struct JSONSerializationDeserializationTests {
         let data = try JSONSerializer().serialize(Double.greatestFiniteMagnitude)
         #expect(throws: (any Error).self) {
             try JSONDeserializer().deserialize(UInt64.self, from: data)
+        }
+    }
+    
+    @Test func hexadecimalNumberInFloatingPointFieldThrows() {
+        #expect(throws: (any Error).self) {
+            try JSONDeserializer().deserialize([Double].self, from: Data("[0x1]".utf8))
+        }
+        #expect(throws: (any Error).self) {
+            try JSONDeserializer().deserialize([Float].self, from: Data("[-0X1]".utf8))
+        }
+    }
+    
+    @Test func negativeNumberInUnsignedFieldThrows() throws {
+        #expect(throws: (any Error).self) { try JSONDeserializer().deserialize(UInt.self, from: Data("-5".utf8)) }
+        #expect(throws: (any Error).self) { try JSONDeserializer().deserialize(UInt8.self, from: Data("-5".utf8)) }
+        #expect(throws: (any Error).self) { try JSONDeserializer().deserialize(UInt64.self, from: Data("-5".utf8)) }
+        #expect(throws: (any Error).self) { try JSONDeserializer().deserialize([UInt].self, from: Data("[-7]".utf8)) }
+        #expect(throws: (any Error).self) { try JSONDeserializer().deserialize([UInt].self, from: Data("[-12]".utf8)) }
+        // Like Foundation's JSONDecoder, negative zero is zero.
+        #expect(try JSONDeserializer().deserialize(UInt.self, from: Data("-0".utf8)) == 0)
+        #expect(try JSONDeserializer().deserialize([UInt8].self, from: Data("[-0]".utf8)) == [0])
+    }
+    
+    @Test func notRepresentableNumberErrorIncludesSign() {
+        do {
+            _ = try JSONDeserializer().deserialize(UInt.self, from: Data("-12".utf8))
+            Issue.record("Expected an error")
+        } catch {
+            #expect("\(error)".contains("-12"))
+        }
+    }
+    
+    struct NumberProbe: JSONDeserializable {
+        static func deserialize(from deserializer: consuming some JSONDeserializerProtocol & ~Copyable & ~Escapable) throws(DeserializationError) -> NumberProbe {
+            _ = try deserializer.deserializeNumber()
+            return NumberProbe()
+        }
+    }
+    
+    @Test func deserializeNumberOnNonNumberThrows() {
+        for json in [#""abc""#, "true", "null", "[1]"] {
+            #expect(throws: (any Error).self) {
+                try JSONDeserializer().deserialize(NumberProbe.self, from: Data(json.utf8))
+            }
+        }
+        #expect(throws: Never.self) {
+            try JSONDeserializer().deserialize(NumberProbe.self, from: Data("-1.5e3".utf8))
         }
     }
     
