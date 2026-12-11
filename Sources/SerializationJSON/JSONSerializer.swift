@@ -319,11 +319,16 @@ public struct JSONDirectSerializer: JSONSerializerProtocol, ~Copyable, ~Escapabl
         if let string = try state.options.nonConformingFloatSerializationStrategy.handleNonConformingFloat(value) {
             self.state.writer.serializeString(string, checkForEscapes: false)
         } else {
-            var description = value.description
-            if description.hasSuffix(".0") {
-                description.removeLast(2)
+            // Work on the UTF-8 bytes: `hasSuffix`/`removeLast` are `Character` operations that need the Unicode data tables.
+            let description = value.description
+            var bytes = description.utf8Span.span
+            if bytes.count >= 2 {
+                let tail = bytes.extracting(last: 2)
+                if tail[0] == UInt8(ascii: "."), tail[1] == UInt8(ascii: "0") {
+                    bytes = bytes.extracting(first: bytes.count - 2)
+                }
             }
-            self.state.writer.serializeSimpleStringContents(description)
+            self.state.writer.serializeSimpleStringContentsSpan(bytes)
         }
     }
     
