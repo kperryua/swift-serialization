@@ -266,6 +266,11 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                 if nextChar == ._closebrace {
                     return nil
                 }
+                // Object keys are strings. Reject anything else here, as `nextKey()` does,
+                // rather than hand the key deserializer a value it can't deserialize.
+                guard nextChar == ._quote else {
+                    throw .json(JSONError.unexpectedCharacter(context: "at beginning of object key", ascii: nextChar, location: parserState.reader.sourceLocation))
+                }
                 pending = .keyDeserializer(offset: parserState.reader.readOffset)
                 return JSONParserDeserializer(state: parserState.reborrowed())
             } catch {

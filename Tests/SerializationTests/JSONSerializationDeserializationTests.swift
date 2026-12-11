@@ -2147,4 +2147,27 @@ struct JSONSerializationDeserializationTests {
         let deserialized = try JSONDeserializer().deserialize(SkipValueOuter.self, from: Data(#"{"name":"hello","items":[{"id":1},{"id":2}]}"#.utf8))
         #expect(deserialized == SkipValueOuter(name: "hello"))
     }
+
+    // MARK: - Non-string object keys
+    
+    @Test(arguments: ["{{", "{ {", "{{}", "{[", "{1:2}", "{true:1}", "{null:1}", #"{"a":1,{"#, #"{"a":1, 2:3}"#])
+    func rejectsNonStringKeys(json: String) {
+        let bytes = Array(json.utf8)
+        #expect(throws: DeserializationError.self) {
+            try JSONDeserializer().deserialize([String: Int].self, from: bytes.span.bytes)
+        }
+    }
+
+    @Test func reportsTheUnexpectedCharacter() {
+        let bytes = Array("{{".utf8)
+        let error = #expect(throws: DeserializationError.self) {
+            try JSONDeserializer().deserialize([String: Int].self, from: bytes.span.bytes)
+        }
+        #expect(error?.message?.contains("at beginning of object key") == true)
+    }
+
+    @Test func preservesStringKeys() throws {
+        let bytes = Array(#"{"a":1,"b":2}"#.utf8)
+        #expect(try JSONDeserializer().deserialize([String: Int].self, from: bytes.span.bytes) == ["a": 1, "b": 2])
+    }
 }
