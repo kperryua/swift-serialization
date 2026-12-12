@@ -11,9 +11,17 @@
 //===----------------------------------------------------------------------===//
 
 import Serialization
+internal import _SerializationCShims
 
 #if canImport(Darwin)
 import Darwin
+#if canImport(stdlib_h)
+internal import stdlib_h // With xlocale, brings in strtod_l and strtof_l.
+internal import xlocale
+#endif
+#if canImport(_xlocale_stdlib_h)
+internal import _xlocale_stdlib_h // Some toolchain and SDK pairings only expose strtod_l and strtof_l through this module.
+#endif
 #elseif canImport(Bionic)
 import Bionic
 #elseif canImport(Glibc)
@@ -150,6 +158,45 @@ public struct JSONDeserializer {
     }
 }
 
+// strtod and strtof follow the process's C locale, whose decimal separator may not be ".", so parse in the "C" locale,
+// as swift-foundation's Platform.strtod_clocale does. OpenBSD has no strtod_l.
+#if canImport(ucrt)
+nonisolated(unsafe) private let _cLocale = _create_locale(LC_ALL, "C")
+#elseif !canImport(Darwin) && !os(OpenBSD)
+// glibc and wasi-libc declare strtod_l only under _GNU_SOURCE, which Package.swift defines for this target on Linux and WASI.
+nonisolated(unsafe) private let _cLocale = newlocale(LC_NUMERIC_MASK, "C", nil)!
+#endif
+
+@inline(__always)
+func _strtodCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<CChar>?) -> Double {
+#if canImport(Darwin)
+    strtod_l(str, &end, nil) // nil is the "C" locale.
+#elseif canImport(ucrt)
+    _strtod_l(str, &end, _cLocale)
+#elseif os(OpenBSD)
+    strtod(str, &end)
+#elseif os(FreeBSD)
+    _serialization_strtod_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)
+#else
+    strtod_l(str, &end, _cLocale)
+#endif
+}
+
+@inline(__always)
+func _strtofCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<CChar>?) -> Float {
+#if canImport(Darwin)
+    strtof_l(str, &end, nil)
+#elseif canImport(ucrt)
+    _strtof_l(str, &end, _cLocale)
+#elseif os(OpenBSD)
+    strtof(str, &end)
+#elseif os(FreeBSD)
+    _serialization_strtof_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)
+#else
+    strtof_l(str, &end, _cLocale)
+#endif
+}
+
 @usableFromInline
 protocol PrevalidatedJSONNumberBufferConvertible {
     init?(prevalidatedBuffer buffer: borrowing RawSpan)
@@ -165,8 +212,7 @@ extension Double : PrevalidatedJSONNumberBufferConvertible {
 //            }
             
             var endPtr: UnsafeMutablePointer<CChar>? = nil
-            // TODO: strtoX_l everywhere.
-            let deserializedValue = strtod(buff.baseAddress!, &endPtr)
+            let deserializedValue = _strtodCLocale(buff.baseAddress!, &endPtr)
             if let endPtr {
                 if buff.baseAddress!.advanced(by: buff.count) == endPtr {
                     return deserializedValue
@@ -189,7 +235,7 @@ extension Float : PrevalidatedJSONNumberBufferConvertible {
     init?(prevalidatedBuffer buffer: RawSpan) {
         let deserializedValue = buffer.withUnsafeBytes { buff -> Float? in
             var endPtr: UnsafeMutablePointer<CChar>? = nil
-            let deserializedValue = strtof(buff.baseAddress!, &endPtr)
+            let deserializedValue = _strtofCLocale(buff.baseAddress!, &endPtr)
             if let endPtr, buff.baseAddress!.advanced(by: buff.count) == endPtr {
                 return deserializedValue
             } else {

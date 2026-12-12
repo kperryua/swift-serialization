@@ -1352,7 +1352,14 @@ extension JSONParserDeserializer {
                         throw JSONError.numberIsNotRepresentableInSwift(parsed: numberBuffer.withUnsafeBytes { String(decoding: $0, as: UTF8.self) })
                     }
                 }
-                throw Self.validateNumber(from: numberBuffer.extracting(unchecked: digitsStartOffset..<numberBuffer.byteCount), fullSource: originalSource, expectingFailure: true)!
+                // strtod refused the number; find out why.
+                if let error = Self.validateNumber(from: numberBuffer.extracting(unchecked: digitsStartOffset..<numberBuffer.byteCount), fullSource: originalSource) {
+                    throw error
+                }
+                // Our own validation finds nothing wrong, so the two parsers disagree. That is a bug here, so trap in debug builds, but don't let untrusted input crash a release build.
+                let parsed = numberBuffer.withUnsafeBytes { String(decoding: $0, as: UTF8.self) }
+                assertionFailure("strtod rejected a number that validateNumber accepts: \(parsed)")
+                throw JSONError.numberIsNotRepresentableInSwift(parsed: parsed)
             }
 
             static func validateLeadingZero(in jsonBytes: borrowing RawSpan, fullSource: borrowing RawSpan) throws(JSONError) {
@@ -1441,7 +1448,7 @@ extension JSONParserDeserializer {
             }
 
             @usableFromInline
-            static func validateNumber(from jsonBytes: borrowing RawSpan, fullSource: borrowing RawSpan, expectingFailure: Bool) -> JSONError? {
+            static func validateNumber(from jsonBytes: borrowing RawSpan, fullSource: borrowing RawSpan) -> JSONError? {
                 enum ControlCharacter {
                     case operand
                     case decimalPoint
@@ -1496,15 +1503,7 @@ extension JSONParserDeserializer {
                     }
                     offset &+= 1
                 }
-                
-                if expectingFailure {
-                    if digitsSinceControlChar > 0 {
-                        preconditionFailure("Invalid number expected in \(#function). Input code unit buffer contained valid input.")
-                    } else { // prevalidateJSONNumber() already checks for trailing `e`/`E` characters.
-                        preconditionFailure("Found trailing non-digit. Number character buffer was not validated with prevalidateJSONNumber()")
-                    }
-                }
-                
+
                 return nil
             }
 
