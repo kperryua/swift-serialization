@@ -79,7 +79,12 @@ let package = Package(
                 "SerializationMacros",
             ],
             path: "Sources/SerializationJSON",
+            cSettings: [
+                // Exposes strtod_l from glibc and wasi-libc to Swift. JSONDeserializer parses floating-point numbers in the C locale.
+                .define("_GNU_SOURCE", .when(platforms: [.linux, .wasi])),
+            ],
             swiftSettings: [
+                .enableExperimentalFeature("Extern"), // For strtod_l on FreeBSD; see JSONDeserializer.swift.
                 .enableExperimentalFeature("BuiltinModule"),
                 .enableExperimentalFeature("Lifetimes"),
                 .enableExperimentalFeature("SuppressedAssociatedTypesWithDefaults"),
