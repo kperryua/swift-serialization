@@ -2097,6 +2097,22 @@ struct SerializationTests {
     @Test func skipHandlesDictionariesWithNonStringKeys() throws {
         try NonStringKeyInput().skip()
     }
+
+    // The UTF-8 and String entry points of the Int key visitor must agree, including at the limits of the range.
+    @Test func intKeyVisitorAcceptsExtremesFromUTF8() throws {
+        let visitor = Int.serializationStringKeyVisitor
+        for value in [Int.min, Int.min + 1, -1, 0, 1, Int.max - 1, Int.max] {
+            let key = String(value)
+            #expect(try visitor.visitString(key) == value)
+            #expect(try visitor.visitUTF8Bytes(key.utf8Span) == value)
+        }
+        // One past each limit overflows.
+        #expect(throws: DeserializationError.self) { try visitor.visitUTF8Bytes("-9223372036854775809".utf8Span) }
+        #expect(throws: DeserializationError.self) { try visitor.visitUTF8Bytes("9223372036854775808".utf8Span) }
+
+        let decoded = try JSONDeserializer().deserialize([Int: Bool].self, from: "{\"\(Int.min)\":true}".utf8Span)
+        #expect(decoded == [Int.min: true])
+    }
 }
 
 extension Array where Element: BinaryFloatingPoint {

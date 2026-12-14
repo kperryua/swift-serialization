@@ -703,7 +703,10 @@ extension Int: SerializationStringKeyRepresentable {
                     throw .dataCorrupted(message: "Integer overflow when converting string to Int key")
                 }
                 
-                let (finalResult, addOverflow) = newResult.addingReportingOverflow(digit)
+                // Accumulate in the direction of the sign so that `Int.min`, whose magnitude exceeds `Int.max`, does not overflow.
+                let (finalResult, addOverflow) = isNegative
+                    ? newResult.subtractingReportingOverflow(digit)
+                    : newResult.addingReportingOverflow(digit)
                 guard !addOverflow else {
                     throw .dataCorrupted(message: "Integer overflow when converting string to Int key")
                 }
@@ -711,7 +714,7 @@ extension Int: SerializationStringKeyRepresentable {
                 result = finalResult
             }
             
-            return isNegative ? -result : result
+            return result
         }
         
         public func visitString(_ string: String) throws(DeserializationError) -> Int {
