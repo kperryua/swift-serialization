@@ -730,7 +730,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     mutating func deserializeNil() throws(DeserializationError) -> Bool { throw .unsupportedType("nil") }
     
     consuming func skip() throws(DeserializationError) {
-        _ = try self.deserializeAny(CommonPrimitiveVisitor())
+        try self.deserializeAny(CommonSkipVisitor())
     }
     
     var supportsDeserializeAny: Bool { false }

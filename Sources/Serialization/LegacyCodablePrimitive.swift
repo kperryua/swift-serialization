@@ -25,6 +25,46 @@ internal enum LegacyCodablePrimitive {
     case array([LegacyCodablePrimitive])
 }
 
+/// This visitor consumes and discards a value from `deserializeAny`, so it works for dictionaries whose keys are not strings.
+internal struct CommonSkipVisitor: CommonDeserializationVisitor {
+    typealias DeserializedValue = Void
+
+    init() {}
+
+    func visit(_ value: Bool) throws(DeserializationError) {}
+    func visit(_ value: Int) throws(DeserializationError) {}
+    func visit(_ value: Int8) throws(DeserializationError) {}
+    func visit(_ value: Int16) throws(DeserializationError) {}
+    func visit(_ value: Int32) throws(DeserializationError) {}
+    func visit(_ value: Int64) throws(DeserializationError) {}
+    func visit(_ value: Int128) throws(DeserializationError) {}
+    func visit(_ value: UInt) throws(DeserializationError) {}
+    func visit(_ value: UInt8) throws(DeserializationError) {}
+    func visit(_ value: UInt16) throws(DeserializationError) {}
+    func visit(_ value: UInt32) throws(DeserializationError) {}
+    func visit(_ value: UInt64) throws(DeserializationError) {}
+    func visit(_ value: UInt128) throws(DeserializationError) {}
+    func visit(_ value: Float) throws(DeserializationError) {}
+    func visit(_ value: Double) throws(DeserializationError) {}
+    func visitString(_ value: String) throws(DeserializationError) {}
+    func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) {}
+    func visitBytes(_ span: RawSpan) throws(DeserializationError) {}
+    func visitNone() throws(DeserializationError) {}
+
+    func visit(deserializer: inout some CommonDictionaryDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) {
+        while let key = try deserializer.nextKeyDeserializer() {
+            try key.skip()
+            try deserializer.nextValue().skip()
+        }
+    }
+
+    func visit(deserializer: inout some CommonArrayDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) {
+        while let element = try deserializer.nextElement() {
+            try element.skip()
+        }
+    }
+}
+
 /// This visitor captures raw values from `deserializeAny` as `LegacyCodablePrimitive` values
 internal struct CommonPrimitiveVisitor: CommonDeserializationVisitor {
     typealias DeserializedValue = LegacyCodablePrimitive

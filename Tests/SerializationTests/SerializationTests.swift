@@ -2058,6 +2058,45 @@ struct SerializationTests {
         let nonEmpty = try deserializer.deserialize(DoubleList.self, from: Data("[1.5, 2.5]".utf8))
         #expect(nonEmpty.values == [1.5, 2.5])
     }
+
+    /// A dictionary with a single non-string key (`1`) and value (`true`), as a self-describing format such as CBOR could produce.
+    struct NonStringKeyMap: CommonDictionaryDeserializer {
+        var pending = true
+        var structurePath: StructurePath { .init([]) }
+        mutating func nextKeyDeserializer() throws(DeserializationError) -> JSONPrimitiveDeserializer? {
+            guard pending else { return nil }
+            pending = false
+            return .init(value: .number(.init(extendedPrecisionRepresentation: "1")))
+        }
+        mutating func nextValue() throws(DeserializationError) -> JSONPrimitiveDeserializer {
+            .init(value: .bool(true))
+        }
+        consuming func finish() throws(DeserializationError) {}
+    }
+
+    /// A deserializer whose `deserializeAny` presents `NonStringKeyMap`, so `skip()` uses the default implementation.
+    struct NonStringKeyInput: CommonDeserializer {
+        typealias StructDeserializer = JSONPrimitiveDeserializer.StructDeserializer
+        typealias DictionaryDeserializer = NonStringKeyMap
+        typealias ArrayDeserializer = JSONPrimitiveDeserializer.ArrayDeserializer
+        typealias FieldDeserializer = JSONPrimitiveDeserializer.FieldDeserializer
+        var structurePath: StructurePath { .init([]) }
+        var supportsDeserializeAny: Bool { true }
+
+        @_lifetime(immortal)
+        consuming func deserializeAny<V: CommonDeserializationVisitor>(_ visitor: V)
+            throws(DeserializationError) -> V.DeserializedValue {
+            var map = NonStringKeyMap()
+            let result = try visitor.visit(deserializer: &map)
+            try map.finish()
+            return result
+        }
+    }
+
+    // Skipping must consume the entries without asking for the keys as strings.
+    @Test func skipHandlesDictionariesWithNonStringKeys() throws {
+        try NonStringKeyInput().skip()
+    }
 }
 
 extension Array where Element: BinaryFloatingPoint {
