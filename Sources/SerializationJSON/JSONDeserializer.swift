@@ -32,6 +32,9 @@ import Musl
 import ucrt
 #elseif canImport(WASILibc)
 import WASILibc
+#elseif canImport(string_h) && canImport(stdlib_h)
+import string_h
+import stdlib_h
 #endif
 
 public struct JSONDeserializer {
@@ -151,10 +154,10 @@ public struct JSONDeserializer {
 }
 
 // strtod and strtof follow the process's C locale, whose decimal separator may not be ".", so parse in the "C" locale,
-// as swift-foundation's Platform.strtod_clocale does. OpenBSD has no strtod_l.
+// as swift-foundation's Platform.strtod_clocale does. OpenBSD has no strtod_l; other platforms without it can define NO_LOCALIZATION.
 #if canImport(ucrt)
 nonisolated(unsafe) private let _cLocale = _create_locale(LC_ALL, "C")
-#elseif !canImport(Darwin) && !os(OpenBSD)
+#elseif !canImport(Darwin) && !os(OpenBSD) && !NO_LOCALIZATION
 // glibc and wasi-libc declare strtod_l only under _GNU_SOURCE, which Package.swift defines for this target on Linux and WASI.
 nonisolated(unsafe) private let _cLocale = newlocale(LC_NUMERIC_MASK, "C", nil)!
 #endif
@@ -165,7 +168,7 @@ func _strtodCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<C
     strtod_l(str, &end, nil) // nil is the "C" locale.
 #elseif canImport(ucrt)
     _strtod_l(str, &end, _cLocale)
-#elseif os(OpenBSD)
+#elseif os(OpenBSD) || NO_LOCALIZATION
     strtod(str, &end)
 #elseif os(FreeBSD)
     _serialization_strtod_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)
@@ -180,7 +183,7 @@ func _strtofCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<C
     strtof_l(str, &end, nil)
 #elseif canImport(ucrt)
     _strtof_l(str, &end, _cLocale)
-#elseif os(OpenBSD)
+#elseif os(OpenBSD) || NO_LOCALIZATION
     strtof(str, &end)
 #elseif os(FreeBSD)
     _serialization_strtof_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)

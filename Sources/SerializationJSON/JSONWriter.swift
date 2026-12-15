@@ -302,6 +302,7 @@ internal struct JSONWriter: ~Copyable {
             return result != 0
         }
         
+#if !NO_SIMD
         @inline(__always)
         func writeNonEscapingCharacters_SIMD(in span: Span<UInt8>, from cursor: inout Int) {
             let start = cursor
@@ -337,6 +338,8 @@ internal struct JSONWriter: ~Copyable {
             }
         }
         
+#endif // !NO_SIMD
+
         @inline(__always)
         func skipNonEscapingCharacters_SWAR(in span: Span<UInt8>, at cursor: inout Int) -> Bool {
             do {
@@ -379,7 +382,9 @@ internal struct JSONWriter: ~Copyable {
         
         let byteSpan = span.span
         var idx = 0
+#if !NO_SIMD
         writeNonEscapingCharacters_SIMD(in: byteSpan, from: &idx)
+#endif
         
         let count = byteSpan.count
         var mark = idx

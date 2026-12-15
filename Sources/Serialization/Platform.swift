@@ -26,6 +26,9 @@ import Musl
 import ucrt
 #elseif canImport(WASILibc)
 import WASILibc
+#elseif canImport(string_h) && canImport(stdlib_h)
+import string_h
+import stdlib_h
 #endif
 
 @usableFromInline
