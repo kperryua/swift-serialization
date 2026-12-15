@@ -171,7 +171,7 @@ public protocol JSONDeserializerProtocol: CommonDeserializer & ~Copyable & ~Esca
     consuming func deserializeString<V: DeserializationStringVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue
     
     @_lifetime(copy self)
-    consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue
+    consuming func deserializeBytes<V: DeserializationBytesVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue
     
     consuming func deserializeNumber() throws(DeserializationError) -> JSONPrimitive.Number
     

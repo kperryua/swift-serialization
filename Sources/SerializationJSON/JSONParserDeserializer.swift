@@ -1080,17 +1080,13 @@ extension JSONParserDeserializer: CommonDeserializer {
             state = incomingState
         }
         
+        /// Skips any elements the visitor did not read, validating them as bytes, and consumes the close bracket.
         @_lifetime(self: copy self)
-        mutating func finish() throws(JSONError) {
-            do {
-                // TODO: Meh? This check presumes that the client has already processed all the bytes. What is the right thing to do if they don't.
-                while !foundCloseBracket {
-                    _ = try self.next()
-                }
-                state.reader.moveReaderIndex(forwardBy: 1) // Consume close bracket.
-            } catch {
-                fatalError("TODO: Error types are confusing here")
+        mutating func finish() throws(DeserializationError) {
+            while !foundCloseBracket {
+                _ = try self.next()
             }
+            state.reader.moveReaderIndex(forwardBy: 1) // Consume close bracket.
         }
         
         @_lifetime(&self)
@@ -1133,7 +1129,7 @@ extension JSONParserDeserializer: CommonDeserializer {
     }
     
     @_lifetime(copy self)
-    public consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue {
+    public consuming func deserializeBytes<V: DeserializationBytesVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue {
         // TODO: Add structurePath to visitor errors.
         do throws(_JSONDeserializationError) {
             // TODO: Respect data deserialization options?
@@ -1144,17 +1140,17 @@ extension JSONParserDeserializer: CommonDeserializer {
                 switch try state.reader.parsedStringContentAndTrailingQuote() {
                 case .span(let content):
                     var iterator = Base64ChunkIterator(text: content.span)
-                    return try visitor.visitBytes(&iterator) ^^ .visitorError
+                    return try iterator.accept(visitor) ^^ .visitorError
                 case .string(let string, _): // The string contained escapes (JSONEncoder escapes `/`).
                     let content = string.utf8Span
                     var iterator = Base64ChunkIterator(text: content.span)
-                    return try visitor.visitBytes(&iterator) ^^ .visitorError
+                    return try iterator.accept(visitor) ^^ .visitorError
                 }
             case ._openbracket:
                 state.reader.moveReaderIndex(forwardBy: 1) // consume open bracket
                 var iterator = JSONBytesArrayIterator(state: state.reborrowed())
                 let result = try visitor.visitBytes(&iterator) ^^ .visitorError
-                try iterator.finish() ^^ .jsonError
+                try iterator.finish() ^^ .deserializationError
                 return result
             default:
                 throw .deserialization(state.deserializationError(expectedTypeDescription: "base64 string or integer array"))

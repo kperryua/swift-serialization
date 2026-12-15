@@ -522,10 +522,12 @@ extension JSONPrimitiveDeserializer: CommonDeserializer {
         var iterator: [JSONPrimitive].Iterator
         var scratch = InlineArray<256, UInt8>(repeating: 0)
         let byteCountHint: Int?
+        let structurePath: StructurePath
         
-        init(iterator: [JSONPrimitive].Iterator, count: Int) {
+        init(iterator: [JSONPrimitive].Iterator, count: Int, structurePath: StructurePath) {
             self.iterator = iterator
             self.byteCountHint = count
+            self.structurePath = structurePath
         }
         
         @_lifetime(&self)
@@ -543,25 +545,28 @@ extension JSONPrimitiveDeserializer: CommonDeserializer {
             guard let nextValue = iterator.next() else {
                 return nil
             }
-            do {
-                return try nextValue.deserialize(UInt8.self)
+            guard case .number(let number) = nextValue else {
+                throw nextValue.typeMismatchError(expectedTypeDescription: "UInt8", at: structurePath)
+            }
+            do throws(JSONError) {
+                return try number[UInt8.self]
             } catch {
-                fatalError("TODO: Convert/wrap error")
+                throw error.at(structurePath)
             }
         }
     }
     
     
     @_lifetime(immortal)
-    public consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue {
+    public consuming func deserializeBytes<V: DeserializationBytesVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue {
         do throws(_JSONDeserializationError) {
             switch self.value {
             case .string(let string):
                 let content = string.utf8Span
                 var iterator = Base64ChunkIterator(text: content.span)
-                return try visitor.visitBytes(&iterator) ^^ .visitorError
+                return try iterator.accept(visitor) ^^ .visitorError
             case .array(let array):
-                var iterator = JSONPrimitiveArrayByteIterator(iterator: array.makeIterator(), count: array.count)
+                var iterator = JSONPrimitiveArrayByteIterator(iterator: array.makeIterator(), count: array.count, structurePath: self.structurePath)
                 let result = try visitor.visitBytes(&iterator) ^^ .visitorError
                 return result
             default:
