@@ -16,7 +16,7 @@ import FoundationEssentials
 import Foundation
 #endif
 
-import class Foundation.Bundle
+import Foundation
 
 /// Loads a test resource from this test target's resource bundle (`#bundle` resolves to the right bundle under SwiftPM and Xcode).
 func testData(forResource resource: String, withExtension ext: String, subdirectory: String? = nil) -> Data? {
