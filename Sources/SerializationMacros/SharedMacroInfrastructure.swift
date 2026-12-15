@@ -285,18 +285,18 @@ enum SerializationTypeDeclaration {
         }
     }
 
-    func makeSerializableExtension(expansion: some SerializationExpansion, peers: PeerMacroInfo) -> [ExtensionDeclSyntax] {
+    func makeSerializableExtension(expansion: some SerializationExpansion, peers: PeerMacroInfo, in context: some MacroExpansionContext) -> [ExtensionDeclSyntax] {
         let ext: ExtensionDeclSyntax?
         switch self {
         case .structDecl(let typeName, let properties):
             ext = SerializationMacros.makeSerializableExtension(for: typeName, with: properties, expansion: expansion, peerInfo: peers)
         case .enumDecl(let typeName, let cases):
-            ext = makeEnumSerializableExtension(for: typeName, with: cases, expansion: expansion, peerInfo: peers)
+            ext = makeEnumSerializableExtension(for: typeName, with: cases, expansion: expansion, peerInfo: peers, in: context)
         }
         return [ext].compactMap { $0 }
     }
 
-    func makeDeserializableExtension(expansion: some SerializationExpansion, peers: PeerMacroInfo) -> [ExtensionDeclSyntax] {
+    func makeDeserializableExtension(expansion: some SerializationExpansion, peers: PeerMacroInfo, in context: some MacroExpansionContext) -> [ExtensionDeclSyntax] {
         switch self {
         case .structDecl(let typeName, let properties):
             if let ext = SerializationMacros.makeDeserializableExtension(for: typeName, with: properties, expansion: expansion, peerInfo: peers) {
@@ -304,7 +304,7 @@ enum SerializationTypeDeclaration {
             }
             return []
         case .enumDecl(let typeName, let cases):
-            return makeEnumDeserializableExtension(for: typeName, with: cases, expansion: expansion, peerInfo: peers)
+            return makeEnumDeserializableExtension(for: typeName, with: cases, expansion: expansion, peerInfo: peers, in: context)
         }
     }
 }
@@ -1501,7 +1501,8 @@ func makeEnumSerializableExtension(
     for typeName: TokenSyntax,
     with cases: [EnumCaseInfo],
     expansion: some SerializationExpansion,
-    peerInfo: PeerMacroInfo
+    peerInfo: PeerMacroInfo,
+    in context: some MacroExpansionContext
 ) -> ExtensionDeclSyntax? {
     let switchCases: String
     if cases.isEmpty {
@@ -1551,13 +1552,35 @@ func makeEnumSerializableExtension(
     }
 
     let accessLevelPrefix = expansion.accessLevel.inlineDeclPrefix
-    let extensionDecl: DeclSyntax = """
-    extension \(typeName): \(raw: expansion.serializableProtocolName) {
-        \(raw: accessLevelPrefix)func serialize(to serializer: consuming \(raw: expansion.serializerType)) throws(SerializationError) {
-            \(raw: body)
+    let extensionDecl: DeclSyntax
+    if cases.isEmpty {
+        extensionDecl = """
+        extension \(typeName): \(raw: expansion.serializableProtocolName) {
+            \(raw: accessLevelPrefix)func serialize(to serializer: consuming \(raw: expansion.serializerType)) throws(SerializationError) {
+            }
         }
+        """
+    } else {
+        // Two local overloads, one for each way to serialize the enum. Swift picks the more constrained one at compile time, so an
+        // enum with a serializable raw value uses it, like `Codable` does, and any other enum uses the keyed form.
+        let helper = context.makeUniqueName("serializeEnum")
+        let indentedBody = indentingContinuationLines(of: body, by: 12)
+        extensionDecl = """
+        extension \(typeName): \(raw: expansion.serializableProtocolName) {
+            \(raw: accessLevelPrefix)func serialize(to serializer: consuming \(raw: expansion.serializerType)) throws(SerializationError) {
+                @_transparent
+                func \(helper)<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming \(raw: expansion.serializerType)) throws(SerializationError) where _EnumType.RawValue: \(raw: expansion.serializableProtocolName) {
+                    try serializer.serialize(value.rawValue)
+                }
+                @_transparent
+                func \(helper)<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming \(raw: expansion.serializerType)) throws(SerializationError) {
+                    \(raw: indentedBody)
+                }
+                try \(helper)(self, to: serializer)
+            }
+        }
+        """
     }
-    """
 
     return extensionDecl.as(ExtensionDeclSyntax.self)
 }
@@ -1574,7 +1597,8 @@ func makeEnumDeserializableExtension(
     for typeName: TokenSyntax,
     with cases: [EnumCaseInfo],
     expansion: some SerializationExpansion,
-    peerInfo: PeerMacroInfo
+    peerInfo: PeerMacroInfo,
+    in context: some MacroExpansionContext
 ) -> [ExtensionDeclSyntax] {
     // Generate the main deserialize method
     let accessLevelPrefix = expansion.accessLevel.inlineDeclPrefix
@@ -1607,18 +1631,33 @@ func makeEnumDeserializableExtension(
                 """
             }
         }.joined(separator: "\n")
-        let indentedCaseDeserializeStatements = indentingContinuationLines(of: caseDeserializeStatements, by: 8)
+        let indentedCaseDeserializeStatements = indentingContinuationLines(of: caseDeserializeStatements, by: 12)
 
+        // Two local overloads, one for each way to deserialize the enum. Swift picks the more constrained one at compile time, so an
+        // enum with a deserializable raw value uses it, like `Codable` does, and any other enum uses the keyed form.
+        let helper = context.makeUniqueName("deserializeEnum")
         mainDecl = """
         extension \(typeName): \(raw: expansion.deserializableProtocolName) {
             \(raw: accessLevelPrefix)static func deserialize(from deserializer: consuming \(raw: expansion.deserializerType)) throws(DeserializationError) -> \(typeName) {
-                var enumCase = try deserializer.beginEnumCase(\(raw: expansion.fieldTypeName).self)
-                let result: \(typeName)
-                switch \(raw: switchExpr) {
-                \(raw: indentedCaseDeserializeStatements)
+                @_transparent
+                func \(helper)<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming \(raw: expansion.deserializerType)) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: \(raw: expansion.deserializableProtocolName) {
+                    let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                    guard let result = _EnumType(rawValue: rawValue) else {
+                        throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                    }
+                    return result
                 }
-                try enumCase.finish()
-                return result
+                @_transparent
+                func \(helper)<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming \(raw: expansion.deserializerType)) throws(DeserializationError) -> \(typeName) {
+                    var enumCase = try deserializer.beginEnumCase(\(raw: expansion.fieldTypeName).self)
+                    let result: \(typeName)
+                    switch \(raw: switchExpr) {
+                    \(raw: indentedCaseDeserializeStatements)
+                    }
+                    try enumCase.finish()
+                    return result
+                }
+                return try \(helper)(\(typeName).self, from: deserializer)
             }
         }
         """

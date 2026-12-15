@@ -36,7 +36,7 @@ extension CommonSerializableMacro: ExtensionMacro {
         let expansion = CommonSerializationExpansion(type: .serializationOnly, accessLevel: accessLevel(of: declaration))
         let peers = detectPeerMacros(node: node, declaration: declaration, expansion: expansion)
         let fields = typeDecl.makeFieldsExtension(expansion: expansion, peers: peers)
-        let impl = typeDecl.makeSerializableExtension(expansion: expansion, peers: peers)
+        let impl = typeDecl.makeSerializableExtension(expansion: expansion, peers: peers, in: context)
         return fields + impl
     }
 }

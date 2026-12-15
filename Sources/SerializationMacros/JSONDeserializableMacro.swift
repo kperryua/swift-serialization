@@ -36,7 +36,7 @@ extension JSONDeserializableMacro: ExtensionMacro {
         let expansion = JSONSerializationExpanion(type: .deserializationOnly, accessLevel: accessLevel(of: declaration))
         let peers = detectPeerMacros(node: node, declaration: declaration, expansion: expansion)
         let fields = typeDecl.makeFieldsExtension(expansion: expansion, peers: peers)
-        let impl = typeDecl.makeDeserializableExtension(expansion: expansion, peers: peers)
+        let impl = typeDecl.makeDeserializableExtension(expansion: expansion, peers: peers, in: context)
         return fields + impl
     }
 }
