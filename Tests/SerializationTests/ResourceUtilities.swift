@@ -18,9 +18,9 @@ import Foundation
 
 import class Foundation.Bundle
 
-/// Loads a test resource that SwiftPM copied into this test target's resource bundle.
+/// Loads a test resource from this test target's resource bundle (`#bundle` resolves to the right bundle under SwiftPM and Xcode).
 func testData(forResource resource: String, withExtension ext: String, subdirectory: String? = nil) -> Data? {
-    guard let url = Bundle.module.url(forResource: resource, withExtension: ext, subdirectory: subdirectory) else {
+    guard let url = #bundle.url(forResource: resource, withExtension: ext, subdirectory: subdirectory) else {
         return nil
     }
     return try? Data(contentsOf: url)
