@@ -12,20 +12,6 @@
 
 import Serialization
 
-#if canImport(Darwin)
-import Darwin
-#elseif canImport(Bionic)
-import Bionic
-#elseif canImport(Glibc)
-import Glibc
-#elseif canImport(Musl)
-import Musl
-#elseif canImport(ucrt)
-import ucrt
-#elseif canImport(WASILibc)
-import WASILibc
-#endif
-
 extension JSONParserDeserializer {
     
     /// How far a deserialize has got: the read position and the container depth.
@@ -731,7 +717,7 @@ extension JSONParserDeserializer {
             mutating func matchExpectedString(_ str: StaticString) throws(JSONError) -> Bool {
                 let cmp = try bytes.extracting(unchecked: readOffset..<endOffset).withUnsafeBytes { buff throws(JSONError) in
                     if buff.count < str.utf8CodeUnitCount { throw JSONError.unexpectedEndOfFile }
-                    return memcmp(buff.baseAddress!, str.utf8Start, str.utf8CodeUnitCount)
+                    return Platform.bytesCompare(buff.baseAddress!, str.utf8Start, str.utf8CodeUnitCount)
                 }
                 guard cmp == 0 else {
                     return false
@@ -748,7 +734,7 @@ extension JSONParserDeserializer {
             mutating func readExpectedString(_ str: StaticString, typeDescriptor: String) throws(JSONError) {
                 let cmp = try bytes.extracting(unchecked: readOffset..<endOffset).withUnsafeBytes { buff throws(JSONError) in
                     if buff.count < str.utf8CodeUnitCount { throw JSONError.unexpectedEndOfFile }
-                    return memcmp(buff.baseAddress!, str.utf8Start, str.utf8CodeUnitCount)
+                    return Platform.bytesCompare(buff.baseAddress!, str.utf8Start, str.utf8CodeUnitCount)
                 }
                 guard cmp == 0 else {
                     throw errorForUnmatchedCharacter(in: str, typeDescriptor: typeDescriptor)

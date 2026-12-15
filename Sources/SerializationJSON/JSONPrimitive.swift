@@ -12,20 +12,6 @@
 
 import Serialization
 
-#if canImport(Darwin)
-import Darwin
-#elseif canImport(Bionic)
-import Bionic
-#elseif canImport(Glibc)
-import Glibc
-#elseif canImport(Musl)
-import Musl
-#elseif canImport(ucrt)
-import ucrt
-#elseif canImport(WASILibc)
-import WASILibc
-#endif
-
 public enum JSONPrimitive {
     case string(String)
     case number(Number)
@@ -1068,7 +1054,7 @@ internal func _utf8BytesEqual(_ lhs: String, _ rhs: String) -> Bool {
     guard count > 0 else { return true }
     let result: Bool? = lhs.utf8.withContiguousStorageIfAvailable { l in
         rhs.utf8.withContiguousStorageIfAvailable { r in
-            memcmp(l.baseAddress!, r.baseAddress!, count) == 0
+            Platform.bytesCompare(l.baseAddress!, r.baseAddress!, count) == 0
         }
     } ?? nil
     return result ?? lhs.utf8.elementsEqual(rhs.utf8)

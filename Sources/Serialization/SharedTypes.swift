@@ -10,20 +10,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if canImport(Darwin)
-import Darwin
-#elseif canImport(Bionic)
-import Bionic
-#elseif canImport(Glibc)
-import Glibc
-#elseif canImport(Musl)
-import Musl
-#elseif canImport(ucrt)
-import ucrt
-#elseif canImport(WASILibc)
-import WASILibc
-#endif
-
 /// Unsafely discard any lifetime dependency on the `dependent` argument. Return
 /// a value identical to `dependent` with a lifetime dependency on the caller's
 /// borrow scope of the `source` argument.
@@ -486,7 +472,7 @@ public struct DeserializationFieldUTF8SpanRawByteEquivalanceComparator: Deserial
         guard !self.buffer.isEmpty else { return false }
         
         return span.span.withUnsafeBufferPointer { buf2 in
-            memcmp(self.buffer.baseAddress!, buf2.baseAddress!, self.buffer.count) == 0
+            Platform.bytesCompare(self.buffer.baseAddress!, buf2.baseAddress!, self.buffer.count) == 0
         }
     }
     
@@ -497,7 +483,7 @@ public struct DeserializationFieldUTF8SpanRawByteEquivalanceComparator: Deserial
             return false
         }
 
-        return memcmp(lhs.utf8Start, rhs.buffer.baseAddress!, lhs.utf8CodeUnitCount) == 0
+        return Platform.bytesCompare(lhs.utf8Start, rhs.buffer.baseAddress!, lhs.utf8CodeUnitCount) == 0
 
     }
 }
