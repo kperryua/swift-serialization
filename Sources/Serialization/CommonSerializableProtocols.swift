@@ -304,12 +304,12 @@ public extension CommonSerializer where Self: ~Copyable & ~Escapable {
 
     @_alwaysEmitIntoClient
     @inline(__always)
-    consuming func serializeDictionary<Key: SerializationStringKeyRepresentable, Value: CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) {
+    consuming func serializeDictionary<Key: CommonSerializable, Value: CommonSerializable>(_ dictionary: [Key:Value]) throws(SerializationError) {
         var dictSerializer = try beginDictionary(pairCount: dictionary.count)
         for (key, value) in dictionary {
-            try key.withSerializationStringUTF8Span { keySpan throws(SerializationError) in
-                try dictSerializer.serialize(key: keySpan, value: value)
-            }
+            // The format decides how a key is represented: its key serializer may write it natively, or as a string.
+            try dictSerializer.keySerializer().serialize(key)
+            try dictSerializer.valueSerializer().serialize(value)
         }
         try dictSerializer.finish()
     }

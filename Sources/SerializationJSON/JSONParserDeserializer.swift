@@ -47,8 +47,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
     
     public struct DictionaryDeserializer: JSONDictionaryDeserializer, ~Copyable, ~Escapable {
         public typealias FieldDeserializer = JSONParserDeserializer.FieldDeserializer
-        // TODO: Not right. Needs to limit to strings!
-        public typealias KeyDeserializer = JSONParserDeserializer
+        public typealias KeyDeserializer = JSONParserDeserializer.KeyDeserializer
         public typealias ValueDeserializer = JSONParserDeserializer
         
         public var capacityHint: Int? { nil }
@@ -247,7 +246,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
         }
         
         @_lifetime(&self)
-        public mutating func nextKeyDeserializer() throws(DeserializationError) -> JSONParserDeserializer? {
+        public mutating func nextKeyDeserializer() throws(DeserializationError) -> KeyDeserializer? {
             do throws(_JSONDeserializationError) {
                 try settleAfterPreviousField()
                 let nextChar = try parserState.reader.consumeWhitespaceAndPeek() ^^ .jsonError
@@ -260,7 +259,7 @@ public struct JSONParserDeserializer: JSONDeserializerProtocol, ~Copyable, ~Esca
                     throw .json(JSONError.unexpectedCharacter(context: "at beginning of object key", ascii: nextChar, location: parserState.reader.sourceLocation))
                 }
                 pending = .keyDeserializer(offset: parserState.reader.readOffset)
-                return childDeserializer()
+                return KeyDeserializer(inner: childDeserializer())
             } catch {
                 throw liftError(error)
             }

@@ -64,7 +64,7 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
     public struct StructDeserializer: CommonDictionaryDeserializer, CommonStructDeserializer, JSONDictionaryDeserializer, ~Copyable {
         public typealias FieldDeserializer = JSONPrimitiveDeserializer.FieldDeserializer
         public typealias ValueDeserializer = JSONPrimitiveDeserializer
-        public typealias KeyDeserializer = JSONPrimitiveDeserializer
+        public typealias KeyDeserializer = JSONPrimitiveDeserializer.KeyDeserializer
         
         internal let elements: [(key: String, value: JSONPrimitive)]
         // The index of the next entry to hand out.
@@ -131,10 +131,10 @@ public struct JSONPrimitiveDeserializer: JSONDeserializerProtocol {
             return entry.key
         }
         
-        public mutating func nextKeyDeserializer() throws(DeserializationError) -> JSONPrimitiveDeserializer? {
+        public mutating func nextKeyDeserializer() throws(DeserializationError) -> KeyDeserializer? {
             guard let entry = takeFirst() else { return nil }
             pending = entry
-            return JSONPrimitiveDeserializer(value: .string(entry.key), options: self.options, structurePath: self.structurePath.appending(entry.key), depth: self.depth)
+            return KeyDeserializer(key: entry.key, structurePath: self.structurePath.appending(entry.key))
         }
         
         public mutating func nextValue() throws(DeserializationError) -> JSONPrimitiveDeserializer {
