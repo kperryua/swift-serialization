@@ -177,7 +177,7 @@ extension Array: CommonDeserializable where Element: CommonDeserializable {
     }
 }
 
-extension Dictionary: CommonDeserializable where Key: SerializationStringKeyRepresentable, Value: CommonDeserializable {
+extension Dictionary: CommonDeserializable where Key: CommonDeserializable, Value: CommonDeserializable {
     @_alwaysEmitIntoClient
     @inline(__always)
     public static func deserialize(from deserializer: consuming some (CommonDeserializer & ~Copyable & ~Escapable)) throws(DeserializationError) -> Self {
@@ -187,7 +187,8 @@ extension Dictionary: CommonDeserializable where Key: SerializationStringKeyRepr
             result.reserveCapacity(hint)
         }
         while let keyDeserializer = try dictDeserializer.nextKeyDeserializer() {
-            let key = try keyDeserializer.deserializeString(Key.serializationStringKeyVisitor)
+            // The format decides how a key is represented: its key deserializer may read it natively, or from a string.
+            let key = try keyDeserializer.deserialize(Key.self)
             result[key] = try dictDeserializer.nextValue().deserialize(Value.self)
         }
         try dictDeserializer.finish()

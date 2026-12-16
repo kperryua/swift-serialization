@@ -649,7 +649,29 @@ extension JSONDirectSerializer {
             innerSerializer.node.value.setDictionaryKey(contentStart: keyQuoteOffset + 1, contentEnd: innerSerializer.state.writer.data.count - 1)
         }
         
-        // TODO: Integer implementations.
+        /// Writes a number as a quoted key: JSON object keys must be strings.
+        @inline(__always)
+        private mutating func serializeNumberKey(_ write: (consuming JSONDirectSerializer) throws(SerializationError) -> Void) throws(SerializationError) {
+            innerSerializer.state.writer.write(ascii: ._quote)
+            let contentStart = innerSerializer.state.writer.data.count
+            try write(innerSerializer.reborrowed())
+            let contentEnd = innerSerializer.state.writer.data.count
+            innerSerializer.state.writer.write(ascii: ._quote)
+            innerSerializer.node.value.setDictionaryKey(contentStart: contentStart, contentEnd: contentEnd)
+        }
+        
+        public consuming func serialize(_ value: Int) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: Int8) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: Int16) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: Int32) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: Int64) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: Int128) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt8) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt16) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt32) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt64) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
+        public consuming func serialize(_ value: UInt128) throws(SerializationError) { try serializeNumberKey { (s) throws(SerializationError) in try s.serialize(value) } }
         
         public var structurePath: StructurePath {
             innerSerializer.structurePath
