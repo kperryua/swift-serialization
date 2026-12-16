@@ -165,7 +165,7 @@ public protocol CommonDeserializer: ~Copyable, ~Escapable {
     /// - returns: The value created by the `visitor`.
     /// - throws: TBD. An error thrown by the `visitor`. Others?
     @_lifetime(copy self)
-    consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue
+    consuming func deserializeBytes<V: DeserializationBytesVisitor & ~Copyable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue
     
 #if !hasFeature(Embedded)
     /// Deserializes a value conforming to the standard `Decodable` protocol using `deserializeAny` and an `AdaptorDecoder`.
@@ -749,7 +749,7 @@ public extension CommonDeserializer where Self: ~Copyable & ~Escapable {
     /// - returns: The value created by the `visitor`.
     /// - throws: TBD. An error thrown by the `visitor`. Others?
     @_lifetime(copy self)
-    consuming func deserializeBytes<V: DeserializationBytesVisitor>(_ visitor: V) throws(DeserializationError) -> V.DeserializedValue  { throw .unsupportedType("bytes") }
+    consuming func deserializeBytes<V: DeserializationBytesVisitor & ~Copyable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue  { throw .unsupportedType("bytes") }
 }
 
 public extension CommonDeserializationVisitor where Self: ~Copyable & ~Escapable {

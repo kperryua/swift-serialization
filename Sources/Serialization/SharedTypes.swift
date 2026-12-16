@@ -1027,6 +1027,20 @@ package struct Base64ChunkIterator: DeserializationBytesIterator, ~Copyable, ~Es
         self.byteCountHint = Base64.deserializedLength(of: text)
     }
 
+    /// Gives the decoded bytes to `visitor`: all at once, with `visitBytes(_: RawSpan)`, when the text is short enough to
+    /// decode in one piece, and otherwise in chunks, with `visitBytes(_: inout iterator)`.
+    @_lifetime(self: copy self)
+    @_lifetime(immortal)
+    package mutating func accept<V: DeserializationBytesVisitor & ~Copyable & ~Escapable>(_ visitor: borrowing V) throws(DeserializationError) -> V.DeserializedValue {
+        guard text.count <= Self.charactersPerChunk else {
+            return try visitor.visitBytes(&self)
+        }
+        if let decoded = try nextChunk() {
+            return try visitor.visitBytes(decoded)
+        }
+        return try visitor.visitBytes(RawSpan())
+    }
+
     @_lifetime(&self)
     package mutating func nextChunk() throws(DeserializationError) -> RawSpan? {
         guard byteCountHint != nil else { throw Base64.DecodingError.invalidLength.serializationError }
