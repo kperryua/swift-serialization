@@ -162,6 +162,13 @@ extension Array: CommonSerializable where Element: CommonSerializable {
     @_alwaysEmitIntoClient
     @inline(__always)
     public func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+        // An empty Array shares storage that is only 4-aligned on wasm32: `span` would trap for
+        // 8-aligned elements.
+        if isEmpty {
+            let array = try serializer.beginArray(elementCount: 0)
+            try array.finish()
+            return
+        }
         let span = self.span
         var array = try serializer.beginArray(elementCount: span.count)
         try array.serializeElements(span)
@@ -173,6 +180,13 @@ extension ContiguousArray: CommonSerializable where Element: CommonSerializable 
     @_alwaysEmitIntoClient
     @inline(__always)
     public func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+        // An empty Array shares storage that is only 4-aligned on wasm32: `span` would trap for
+        // 8-aligned elements.
+        if isEmpty {
+            let array = try serializer.beginArray(elementCount: 0)
+            try array.finish()
+            return
+        }
         let span = self.span
         var array = try serializer.beginArray(elementCount: span.count)
         try array.serializeElements(span)
