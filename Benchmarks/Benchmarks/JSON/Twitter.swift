@@ -2254,7 +2254,7 @@ extension Resize: JSONDeserializable {
         typealias DeserializedValue = Resize
         
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-            switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+            switch DeserializationFieldUTF8SpanRawByteEquivalenceComparator(buffer) {
             case "fit": .fit
             case "crop": .crop
             default: throw .unknownKey(buffer)
@@ -2439,7 +2439,7 @@ extension LanguageCode: JSONDeserializable {
         typealias DeserializedValue = LanguageCode
         
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-            switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+            switch DeserializationFieldUTF8SpanRawByteEquivalenceComparator(buffer) {
             case "zh-cn": .zh_cn
             case "en": .en
             case "es": .es
@@ -2498,7 +2498,7 @@ extension ResultType: JSONDeserializable {
         typealias DeserializedValue = ResultType
         
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-            switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+            switch DeserializationFieldUTF8SpanRawByteEquivalenceComparator(buffer) {
             case "recent": return .recent
             default: throw .unknownKey(buffer)
             }
