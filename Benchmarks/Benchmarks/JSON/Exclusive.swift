@@ -11,39 +11,31 @@
 //===----------------------------------------------------------------------===//
 
 
-import Builtin
-
-@frozen
-public struct Exclusive<T: ~Copyable>: ~Copyable {
-    @usableFromInline
+struct Exclusive<T: ~Copyable>: ~Copyable {
     let value: T
 
-  @_alwaysEmitIntoClient
   @_transparent
-  public init(_ value: consuming T) {
+  init(_ value: consuming T) {
       self.value = consume value
   }
 }
 
 extension Exclusive where T: ~Copyable {
     // TODO: Tried @_transparent, but it crashes the compiler?
-    @_alwaysEmitIntoClient
-    public consuming func take() -> T {
+    consuming func take() -> T {
         value
     }
 }
 
 extension Exclusive where T: Copyable {
-    @_alwaysEmitIntoClient
     @_transparent
-    public borrowing func copy() -> T {
+    borrowing func copy() -> T {
         value
     }
 }
 
 extension Optional where Wrapped: ~Copyable {
-    @_alwaysEmitIntoClient
-    public consuming func exclusive() -> Exclusive<Wrapped>? {
+    consuming func exclusive() -> Exclusive<Wrapped>? {
         _consumingMap { Exclusive($0) }
     }
 }

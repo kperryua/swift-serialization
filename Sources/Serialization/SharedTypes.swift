@@ -450,7 +450,7 @@ public struct DeserializationFieldUTF8SpanCanonicalEquivalenceComparator: Deseri
 }
 
 @frozen
-public struct DeserializationFieldUTF8SpanRawByteEquivalanceComparator: DeserializationFieldUTF8SpanComparator, ~Escapable {
+public struct DeserializationFieldUTF8SpanRawByteEquivalenceComparator: DeserializationFieldUTF8SpanComparator, ~Escapable {
 //    public let span: UTF8Span
     public let buffer: UnsafeBufferPointer<UInt8>
     
@@ -491,7 +491,7 @@ public struct DeserializationFieldUTF8SpanRawByteEquivalanceComparator: Deserial
 public protocol DeserializationField: ~Escapable {
     associatedtype UTF8SpanComparator: DeserializationFieldUTF8SpanComparator & ~Escapable = DeserializationFieldUTF8SpanCanonicalEquivalenceComparator
     
-    // TODO: Reconsider these callouts. Should there be a `RawSpan/Span<UInt8>` callout when we want to opt in the literal byte comparison (e.g. DeserializationFieldUTF8SpanRawByteEquivalanceComparator) to skip the effort of validating the input's UTF-8? If it matches another valid UTF8Span and the client doesn't care about canonical equivalance, then this is redundant work.
+    // TODO: Reconsider these callouts. Should there be a `RawSpan/Span<UInt8>` callout when we want to opt in the literal byte comparison (e.g. DeserializationFieldUTF8SpanRawByteEquivalenceComparator) to skip the effort of validating the input's UTF-8? If it matches another valid UTF8Span and the client doesn't care about canonical equivalance, then this is redundant work.
     
     /// Converts the given `String` into the corresponding `Field`. If the value is
     /// unexpected, this can return `.unknown` or throw an error, depending on the
@@ -578,7 +578,7 @@ public extension SerializationField where Self: ~Escapable, Self: StaticStringSe
     }
 }
 
-public protocol RawByteEquivalenceDeserializationField: DeserializationField & ~Escapable where UTF8SpanComparator == DeserializationFieldUTF8SpanRawByteEquivalanceComparator {
+public protocol RawByteEquivalenceDeserializationField: DeserializationField & ~Escapable where UTF8SpanComparator == DeserializationFieldUTF8SpanRawByteEquivalenceComparator {
 }
 
 public extension RawByteEquivalenceDeserializationField where Self: ~Escapable & StaticStringDeserializationField {

@@ -583,7 +583,7 @@ public struct JSONSafeStringKey {
 //    }
 }
 
-public protocol JSONOptimizedDeserializationField: StaticStringDeserializationField, ~Escapable where Self.UTF8SpanComparator == DeserializationFieldUTF8SpanRawByteEquivalanceComparator {
+public protocol JSONOptimizedDeserializationField: StaticStringDeserializationField, ~Escapable where Self.UTF8SpanComparator == DeserializationFieldUTF8SpanRawByteEquivalenceComparator {
     var safeStringKey: JSONSafeStringKey { get }
 }
 

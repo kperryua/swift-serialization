@@ -768,7 +768,7 @@ extension ResultType: CommonDeserializable {
         typealias DeserializedValue = ResultType
         
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-            switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+            switch DeserializationFieldUTF8SpanRawByteEquivalenceComparator(buffer) {
             case "recent": return .recent
             default: throw .unknownKey(buffer)
             }
@@ -874,7 +874,7 @@ extension Resize: CommonDeserializable {
         typealias DeserializedValue = Resize
         
         func visitUTF8Bytes(_ buffer: UTF8Span) throws(DeserializationError) -> DeserializedValue {
-            switch DeserializationFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+            switch DeserializationFieldUTF8SpanRawByteEquivalenceComparator(buffer) {
             case "fit": .fit
             case "crop": .crop
             default: throw .unknownKey(buffer)
