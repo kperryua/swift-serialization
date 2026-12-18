@@ -779,32 +779,46 @@ struct SerializationTests {
         #expect(outOfOrder == expected)
     }
     
-    @Test func testDefaultValue() throws {
-        let emptyJSON = Data("{}".utf8)
-        let deserializer = JSONDeserializer()
-        let result = try deserializer.deserialize(RoundTripStructWithDefaultedProperty.self, from: emptyJSON)
-        #expect(result.bar == "hello")
-    }
-    
-    @Test func testAliases() throws {
-        let qux = Data("{ \"qux\" : \"hello\" }".utf8)
-        let deserializer = JSONDeserializer()
-        let result = try deserializer.deserialize(RoundTripStructWithAliasedProperty.self, from: qux)
-        #expect(result.bar == "hello")
-    }
-    
-    @JSONSerializable
-    @JSONDeserializable
-    struct Person: Equatable {
-            let name: String
-            let address: Address
-            
-            struct Address: Codable, Equatable {
-                let city: String
-                let state: String
-                let zip: Int
+    struct Person: JSONSerializable, JSONDeserializable, Equatable {
+        let name: String
+        let address: Address
+        
+        struct Address: Codable, Equatable {
+            let city: String
+            let state: String
+            let zip: Int
+        }
+        
+        func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+            try serializer.serializeStruct(fieldCount: 2) { structSerializer throws(SerializationError) in
+                try structSerializer.serialize(key: "name", value: name)
+                try structSerializer.serialize(key: "address", value: address)
             }
         }
+        
+        static func deserialize(from deserializer: consuming some JSONDeserializerProtocol & ~Copyable & ~Escapable) throws(DeserializationError) -> Person {
+            try deserializer.deserializeStruct { structDeserializer throws(DeserializationError) in
+                var name: String?
+                var address: Address?
+                
+                try structDeserializer.deserializeEachKeyAndValue { key, valueDeserializer throws(DeserializationError) in
+                    switch key {
+                    case "name":
+                        name = try valueDeserializer.deserialize(String.self)
+                    case "address":
+                        address = try valueDeserializer.deserialize(Address.self)
+                    default:
+                        throw .unknownKey(key.utf8Span)
+                    }
+                }
+                
+                guard let name, let address else {
+                    throw .dataCorrupted(message: "Missing required fields")
+                }
+                return Person(name: name, address: address)
+            }
+        }
+    }
         
     @Test func testEmbeddedSerializableForJSON() throws {
         let testValue = Person(

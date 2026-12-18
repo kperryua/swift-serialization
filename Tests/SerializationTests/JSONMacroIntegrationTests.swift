@@ -217,6 +217,20 @@ struct JSONDeserializableMacroIntegrationTests {
         let deserialized = try JSONDeserializer().deserialize(EmptyDeserializable.self, from: json)
         _ = deserialized
     }
+
+    @Test func testDefaultValue() throws {
+        let emptyJSON = Data("{}".utf8)
+        let deserializer = JSONDeserializer()
+        let result = try deserializer.deserialize(RoundTripStructWithDefaultedProperty.self, from: emptyJSON)
+        #expect(result.bar == "hello")
+    }
+    
+    @Test func testAliases() throws {
+        let qux = Data("{ \"qux\" : \"hello\" }".utf8)
+        let deserializer = JSONDeserializer()
+        let result = try deserializer.deserialize(RoundTripStructWithAliasedProperty.self, from: qux)
+        #expect(result.bar == "hello")
+    }
 }
 
 @JSONSerializable
