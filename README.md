@@ -14,7 +14,7 @@ Add Swift Serialization as a dependency of your package:
 dependencies: [
     .package(
         url: "https://github.com/swiftlang/swift-serialization.git",
-        .upToNextMinor(from: "0.0.1")
+        .upToNextMinor(from: "0.1.0")
     )
 ]
 ```
@@ -35,7 +35,7 @@ Then add the library to the target that needs it:
 
 | Swift Serialization | Minimum Swift |
 | ------------------- | ------------- |
-| `0.0.x`             | 6.4           |
+| `0.1.x`             | 6.4           |
 
 ## Compared to Codable
 
@@ -153,7 +153,7 @@ struct Request {
 ### Format-Specific Conformances
 
 `@CommonSerializable` and `@CommonDeserializable` conformances work with any supported format. If a type is intended for a specific format and needs improved performance and/or features that only one format has, macros like `@JSONSerializable` and `@JSONDeserializable` derive conformances that are specific to JSON, such as access to a number's exact JSON representation.
-Support for other formats is planned, but other packages are welcome to independently iimplement their own protocols and macros in the same manner as this package's JSON support.
+Support for other formats is planned, but other packages are welcome to independently implement their own protocols and macros in the same manner as this package's JSON support.
 
 ### Cross-Platform Support
 
