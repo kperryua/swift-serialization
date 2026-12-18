@@ -69,6 +69,20 @@ enum Shape: Equatable {
 
 @JSONSerializable
 @JSONDeserializable
+enum RawStatus: String, Equatable {
+    case began
+    case ended = "END"
+}
+
+@CommonSerializable
+@CommonDeserializable
+enum CommonRawStatus: Int, Equatable {
+    case low = 1
+    case high = 10
+}
+
+@JSONSerializable
+@JSONDeserializable
 enum Wrapper: Equatable {
     case single(Int)
     case pair(String, Int)

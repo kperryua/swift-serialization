@@ -553,16 +553,24 @@ struct JSONSerializableMacroTests {
 
             extension Direction: JSONSerializable {
                 func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .north:
-                        try serializer.serializeEnumCase(JSONFields.north)
-                    case .south:
-                        try serializer.serializeEnumCase(JSONFields.south)
-                    case .east:
-                        try serializer.serializeEnumCase(JSONFields.east)
-                    case .west:
-                        try serializer.serializeEnumCase(JSONFields.west)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: JSONSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .north:
+                            try serializer.serializeEnumCase(JSONFields.north)
+                        case .south:
+                            try serializer.serializeEnumCase(JSONFields.south)
+                        case .east:
+                            try serializer.serializeEnumCase(JSONFields.east)
+                        case .west:
+                            try serializer.serializeEnumCase(JSONFields.west)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
             """,
@@ -631,17 +639,25 @@ struct JSONSerializableMacroTests {
 
             extension Shape: JSONSerializable {
                 func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .circle(let radius):
-                        var valueSerializer = try serializer.beginEnumCase(JSONFields.circle, associatedValueCount: 1)
-                        try valueSerializer.serialize(field: JSONFields.CircleFields.radius, value: radius)
-                        try valueSerializer.finish()
-                    case .rectangle(let width, let height):
-                        var valueSerializer = try serializer.beginEnumCase(JSONFields.rectangle, associatedValueCount: 2)
-                        try valueSerializer.serialize(field: JSONFields.RectangleFields.width, value: width)
-                        try valueSerializer.serialize(field: JSONFields.RectangleFields.height, value: height)
-                        try valueSerializer.finish()
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: JSONSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .circle(let radius):
+                            var valueSerializer = try serializer.beginEnumCase(JSONFields.circle, associatedValueCount: 1)
+                            try valueSerializer.serialize(field: JSONFields.CircleFields.radius, value: radius)
+                            try valueSerializer.finish()
+                        case .rectangle(let width, let height):
+                            var valueSerializer = try serializer.beginEnumCase(JSONFields.rectangle, associatedValueCount: 2)
+                            try valueSerializer.serialize(field: JSONFields.RectangleFields.width, value: width)
+                            try valueSerializer.serialize(field: JSONFields.RectangleFields.height, value: height)
+                            try valueSerializer.finish()
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
             """,
@@ -695,14 +711,22 @@ struct JSONSerializableMacroTests {
 
             extension Result: JSONSerializable {
                 func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .success(let value):
-                        var valueSerializer = try serializer.beginEnumCase(JSONFields.success, associatedValueCount: 1)
-                        try valueSerializer.serialize(field: JSONFields.SuccessFields.value, value: value)
-                        try valueSerializer.finish()
-                    case .failure:
-                        try serializer.serializeEnumCase(JSONFields.failure)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: JSONSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .success(let value):
+                            var valueSerializer = try serializer.beginEnumCase(JSONFields.success, associatedValueCount: 1)
+                            try valueSerializer.serialize(field: JSONFields.SuccessFields.value, value: value)
+                            try valueSerializer.finish()
+                        case .failure:
+                            try serializer.serializeEnumCase(JSONFields.failure)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
             """,
@@ -771,17 +795,25 @@ struct JSONSerializableMacroTests {
 
             extension Wrapper: JSONSerializable {
                 func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .single(let _0):
-                        var valueSerializer = try serializer.beginEnumCase(JSONFields.single, associatedValueCount: 1)
-                        try valueSerializer.serialize(field: JSONFields.SingleFields._0, value: _0)
-                        try valueSerializer.finish()
-                    case .pair(let _0, let _1):
-                        var valueSerializer = try serializer.beginEnumCase(JSONFields.pair, associatedValueCount: 2)
-                        try valueSerializer.serialize(field: JSONFields.PairFields._0, value: _0)
-                        try valueSerializer.serialize(field: JSONFields.PairFields._1, value: _1)
-                        try valueSerializer.finish()
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: JSONSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .single(let _0):
+                            var valueSerializer = try serializer.beginEnumCase(JSONFields.single, associatedValueCount: 1)
+                            try valueSerializer.serialize(field: JSONFields.SingleFields._0, value: _0)
+                            try valueSerializer.finish()
+                        case .pair(let _0, let _1):
+                            var valueSerializer = try serializer.beginEnumCase(JSONFields.pair, associatedValueCount: 2)
+                            try valueSerializer.serialize(field: JSONFields.PairFields._0, value: _0)
+                            try valueSerializer.serialize(field: JSONFields.PairFields._1, value: _1)
+                            try valueSerializer.finish()
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
             """,
@@ -823,12 +855,20 @@ struct JSONSerializableMacroTests {
 
             extension Status: JSONSerializable {
                 func serialize(to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .inProgress:
-                        try serializer.serializeEnumCase(JSONFields.inProgress)
-                    case .done:
-                        try serializer.serializeEnumCase(JSONFields.done)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: JSONSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some JSONSerializerProtocol & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .inProgress:
+                            try serializer.serializeEnumCase(JSONFields.inProgress)
+                        case .done:
+                            try serializer.serializeEnumCase(JSONFields.done)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
             """,

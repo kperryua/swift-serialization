@@ -799,29 +799,49 @@ struct CommonRoundTripMacroTests {
 
             extension Direction: CommonSerializable {
                 func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .north:
-                        try serializer.serializeEnumCase(CommonFields.north)
-                    case .south:
-                        try serializer.serializeEnumCase(CommonFields.south)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: CommonSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .north:
+                            try serializer.serializeEnumCase(CommonFields.north)
+                        case .south:
+                            try serializer.serializeEnumCase(CommonFields.south)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
 
             extension Direction: CommonDeserializable {
                 static func deserialize(from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Direction {
-                    var enumCase = try deserializer.beginEnumCase(CommonFields.self)
-                    let result: Direction
-                    switch enumCase.field {
-                    case .north:
-                        try enumCase.associatedValues().finish()
-                        result = .north
-                    case .south:
-                        try enumCase.associatedValues().finish()
-                        result = .south
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: CommonDeserializable {
+                        let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                        guard let result = _EnumType(rawValue: rawValue) else {
+                            throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                        }
+                        return result
                     }
-                    try enumCase.finish()
-                    return result
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Direction {
+                        var enumCase = try deserializer.beginEnumCase(CommonFields.self)
+                        let result: Direction
+                        switch enumCase.field {
+                        case .north:
+                            try enumCase.associatedValues().finish()
+                            result = .north
+                        case .south:
+                            try enumCase.associatedValues().finish()
+                            result = .south
+                        }
+                        try enumCase.finish()
+                        return result
+                    }
+                    return try __macro_local_15deserializeEnumfMu_(Direction.self, from: deserializer)
                 }
             }
             """,
@@ -911,30 +931,50 @@ struct CommonRoundTripMacroTests {
 
             extension Shape: CommonSerializable {
                 func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .circle(let radius):
-                        var valueSerializer = try serializer.beginEnumCase(CommonFields.circle, associatedValueCount: 1)
-                        try valueSerializer.serialize(field: CommonFields.CircleFields.radius, value: radius)
-                        try valueSerializer.finish()
-                    case .point:
-                        try serializer.serializeEnumCase(CommonFields.point)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: CommonSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .circle(let radius):
+                            var valueSerializer = try serializer.beginEnumCase(CommonFields.circle, associatedValueCount: 1)
+                            try valueSerializer.serialize(field: CommonFields.CircleFields.radius, value: radius)
+                            try valueSerializer.finish()
+                        case .point:
+                            try serializer.serializeEnumCase(CommonFields.point)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
 
             extension Shape: CommonDeserializable {
                 static func deserialize(from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Shape {
-                    var enumCase = try deserializer.beginEnumCase(CommonFields.self)
-                    let result: Shape
-                    switch enumCase.field {
-                    case .circle:
-                        result = try CommonFields.CircleFields.deserialize(from: enumCase.associatedValues())
-                    case .point:
-                        try enumCase.associatedValues().finish()
-                        result = .point
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: CommonDeserializable {
+                        let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                        guard let result = _EnumType(rawValue: rawValue) else {
+                            throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                        }
+                        return result
                     }
-                    try enumCase.finish()
-                    return result
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Shape {
+                        var enumCase = try deserializer.beginEnumCase(CommonFields.self)
+                        let result: Shape
+                        switch enumCase.field {
+                        case .circle:
+                            result = try CommonFields.CircleFields.deserialize(from: enumCase.associatedValues())
+                        case .point:
+                            try enumCase.associatedValues().finish()
+                            result = .point
+                        }
+                        try enumCase.finish()
+                        return result
+                    }
+                    return try __macro_local_15deserializeEnumfMu_(Shape.self, from: deserializer)
                 }
             }
             """,
@@ -1068,32 +1108,52 @@ struct CommonRoundTripMacroTests {
 
             extension Wrapper: CommonSerializable {
                 func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .single(let _0):
-                        var valueSerializer = try serializer.beginEnumCase(CommonFields.single, associatedValueCount: 1)
-                        try valueSerializer.serialize(field: CommonFields.SingleFields._0, value: _0)
-                        try valueSerializer.finish()
-                    case .pair(let _0, let _1):
-                        var valueSerializer = try serializer.beginEnumCase(CommonFields.pair, associatedValueCount: 2)
-                        try valueSerializer.serialize(field: CommonFields.PairFields._0, value: _0)
-                        try valueSerializer.serialize(field: CommonFields.PairFields._1, value: _1)
-                        try valueSerializer.finish()
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: CommonSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .single(let _0):
+                            var valueSerializer = try serializer.beginEnumCase(CommonFields.single, associatedValueCount: 1)
+                            try valueSerializer.serialize(field: CommonFields.SingleFields._0, value: _0)
+                            try valueSerializer.finish()
+                        case .pair(let _0, let _1):
+                            var valueSerializer = try serializer.beginEnumCase(CommonFields.pair, associatedValueCount: 2)
+                            try valueSerializer.serialize(field: CommonFields.PairFields._0, value: _0)
+                            try valueSerializer.serialize(field: CommonFields.PairFields._1, value: _1)
+                            try valueSerializer.finish()
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
 
             extension Wrapper: CommonDeserializable {
                 static func deserialize(from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Wrapper {
-                    var enumCase = try deserializer.beginEnumCase(CommonFields.self)
-                    let result: Wrapper
-                    switch enumCase.field {
-                    case .single:
-                        result = try CommonFields.SingleFields.deserialize(from: enumCase.associatedValues())
-                    case .pair:
-                        result = try CommonFields.PairFields.deserialize(from: enumCase.associatedValues())
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: CommonDeserializable {
+                        let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                        guard let result = _EnumType(rawValue: rawValue) else {
+                            throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                        }
+                        return result
                     }
-                    try enumCase.finish()
-                    return result
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Wrapper {
+                        var enumCase = try deserializer.beginEnumCase(CommonFields.self)
+                        let result: Wrapper
+                        switch enumCase.field {
+                        case .single:
+                            result = try CommonFields.SingleFields.deserialize(from: enumCase.associatedValues())
+                        case .pair:
+                            result = try CommonFields.PairFields.deserialize(from: enumCase.associatedValues())
+                        }
+                        try enumCase.finish()
+                        return result
+                    }
+                    return try __macro_local_15deserializeEnumfMu_(Wrapper.self, from: deserializer)
                 }
             }
             """,
@@ -1147,29 +1207,49 @@ struct CommonRoundTripMacroTests {
 
             extension Status: CommonSerializable {
                 func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .inProgress:
-                        try serializer.serializeEnumCase(CommonFields.inProgress)
-                    case .done:
-                        try serializer.serializeEnumCase(CommonFields.done)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: CommonSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .inProgress:
+                            try serializer.serializeEnumCase(CommonFields.inProgress)
+                        case .done:
+                            try serializer.serializeEnumCase(CommonFields.done)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
 
             extension Status: CommonDeserializable {
                 static func deserialize(from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Status {
-                    var enumCase = try deserializer.beginEnumCase(CommonFields.self)
-                    let result: Status
-                    switch enumCase.field {
-                    case .inProgress:
-                        try enumCase.associatedValues().finish()
-                        result = .inProgress
-                    case .done:
-                        try enumCase.associatedValues().finish()
-                        result = .done
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: CommonDeserializable {
+                        let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                        guard let result = _EnumType(rawValue: rawValue) else {
+                            throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                        }
+                        return result
                     }
-                    try enumCase.finish()
-                    return result
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Status {
+                        var enumCase = try deserializer.beginEnumCase(CommonFields.self)
+                        let result: Status
+                        switch enumCase.field {
+                        case .inProgress:
+                            try enumCase.associatedValues().finish()
+                            result = .inProgress
+                        case .done:
+                            try enumCase.associatedValues().finish()
+                            result = .done
+                        }
+                        try enumCase.finish()
+                        return result
+                    }
+                    return try __macro_local_15deserializeEnumfMu_(Status.self, from: deserializer)
                 }
             }
             """,
@@ -1225,29 +1305,49 @@ struct CommonRoundTripMacroTests {
 
             extension Status: CommonSerializable {
                 func serialize(to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
-                    switch self {
-                    case .inProgress:
-                        try serializer.serializeEnumCase(CommonFields.inProgress)
-                    case .done:
-                        try serializer.serializeEnumCase(CommonFields.done)
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: RawRepresentable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) where _EnumType.RawValue: CommonSerializable {
+                        try serializer.serialize(value.rawValue)
                     }
+                    @_transparent
+                    func __macro_local_13serializeEnumfMu_<_EnumType: ~Copyable>(_ value: borrowing _EnumType, to serializer: consuming some CommonSerializer & ~Copyable & ~Escapable) throws(SerializationError) {
+                        switch self {
+                        case .inProgress:
+                            try serializer.serializeEnumCase(CommonFields.inProgress)
+                        case .done:
+                            try serializer.serializeEnumCase(CommonFields.done)
+                        }
+                    }
+                    try __macro_local_13serializeEnumfMu_(self, to: serializer)
                 }
             }
 
             extension Status: CommonDeserializable {
                 static func deserialize(from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Status {
-                    var enumCase = try deserializer.beginEnumCase(CommonFields.self)
-                    let result: Status
-                    switch enumCase.field {
-                    case .inProgress:
-                        try enumCase.associatedValues().finish()
-                        result = .inProgress
-                    case .done:
-                        try enumCase.associatedValues().finish()
-                        result = .done
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: RawRepresentable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> _EnumType where _EnumType.RawValue: CommonDeserializable {
+                        let rawValue = try deserializer.deserialize(_EnumType.RawValue.self)
+                        guard let result = _EnumType(rawValue: rawValue) else {
+                            throw .dataCorrupted(message: "Invalid raw value \\(rawValue) for type \\(_EnumType.self)")
+                        }
+                        return result
                     }
-                    try enumCase.finish()
-                    return result
+                    @_transparent
+                    func __macro_local_15deserializeEnumfMu_<_EnumType: ~Copyable>(_ type: _EnumType.Type, from deserializer: consuming some CommonDeserializer & ~Copyable & ~Escapable) throws(DeserializationError) -> Status {
+                        var enumCase = try deserializer.beginEnumCase(CommonFields.self)
+                        let result: Status
+                        switch enumCase.field {
+                        case .inProgress:
+                            try enumCase.associatedValues().finish()
+                            result = .inProgress
+                        case .done:
+                            try enumCase.associatedValues().finish()
+                            result = .done
+                        }
+                        try enumCase.finish()
+                        return result
+                    }
+                    return try __macro_local_15deserializeEnumfMu_(Status.self, from: deserializer)
                 }
             }
             """,
