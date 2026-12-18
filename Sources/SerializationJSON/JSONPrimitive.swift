@@ -164,15 +164,44 @@ extension JSONPrimitive: Equatable {
         case (.number(let n1), .number(let n2)): n1 == n2
         case (.array(let a1), .array(let a2)): a1 == a2
         case (.dictionary(let d1), .dictionary(let d2)):
-            // TODO: Reconsider what dictionary equality means? Do we require order preservation?
-            zip(d1, d2).reduce(true) { (value, next) in
-                let keysEqual = _utf8BytesEqual(next.0.key, next.1.key)
-                let valuesEqual = next.0.value == next.1.value
-                return value && keysEqual && valuesEqual
-            }
+            _dictionaryEntriesEqual(d1, d2)
         default: false
         }
     }
+}
+
+/// Compares JSON object entries as an unordered multiset.
+///
+/// JSON objects are unordered (RFC 8259 section 4), so entry order is ignored. Both dictionaries must
+/// contain the same number of entries, and every entry in one must have a distinct matching entry (same
+/// UTF-8 key bytes and equal value) in the other. This also handles duplicate keys, which `JSONPrimitive`
+/// preserves in source order.
+private func _dictionaryEntriesEqual(
+    _ lhs: [(key: String, value: JSONPrimitive)],
+    _ rhs: [(key: String, value: JSONPrimitive)]
+) -> Bool {
+    guard lhs.count == rhs.count else {
+        return false
+    }
+    // Index the right-hand entries by key so matching is linear for the common case of unique keys.
+    // String hashing may group canonically equivalent keys together, so the exact key bytes are
+    // still compared below.
+    var indicesByKey: [String: [Int]] = [:]
+    for (index, entry) in rhs.enumerated() {
+        indicesByKey[entry.key, default: []].append(index)
+    }
+    var matched = Array(repeating: false, count: rhs.count)
+    for entry in lhs {
+        guard let match = indicesByKey[entry.key]?.first(where: { index in
+            !matched[index]
+                && _utf8BytesEqual(entry.key, rhs[index].key)
+                && entry.value == rhs[index].value
+        }) else {
+            return false
+        }
+        matched[match] = true
+    }
+    return true
 }
 
 
