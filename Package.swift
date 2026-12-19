@@ -95,7 +95,7 @@ let package = Package(
                 .enableUpcomingFeature("MemberImportVisibility"),
             ]
         ),
-        .target(
+        .executableTarget(
             name: "SerializationCompileSmokeTest",
             dependencies: ["Serialization", "SerializationJSON"],
             path: "Sources/CompileSmokeTest"
