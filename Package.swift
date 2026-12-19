@@ -84,10 +84,6 @@ let package = Package(
                 "_SerializationCShims",
             ],
             path: "Sources/SerializationJSON",
-            cSettings: [
-                // Exposes strtod_l from glibc and wasi-libc to Swift. JSONDeserializer parses floating-point numbers in the C locale.
-                .define("_GNU_SOURCE", .when(platforms: [.linux, .wasi])),
-            ],
             swiftSettings: [
                 .enableExperimentalFeature("BuiltinModule"),
                 .enableExperimentalFeature("Lifetimes"),

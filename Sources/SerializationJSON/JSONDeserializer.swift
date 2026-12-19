@@ -158,10 +158,12 @@ public struct JSONDeserializer {
 #if canImport(ucrt)
 nonisolated(unsafe) private let _cLocale = _create_locale(LC_ALL, "C")
 #elseif !canImport(Darwin) && !os(OpenBSD) && !NO_LOCALIZATION
-// glibc and wasi-libc declare strtod_l only under _GNU_SOURCE, which Package.swift defines for this target on Linux and WASI.
 nonisolated(unsafe) private let _cLocale = newlocale(LC_NUMERIC_MASK, "C", nil)!
 #endif
 
+// strtod_l and strtof_l are called through _SerializationCShims on other platforms: glibc, musl and wasi-libc declare
+// them only under _GNU_SOURCE, and Embedded Swift serializes these bodies into the module, so naming them here would
+// require clients to define it too. The locale itself is created here, as newlocale needs no feature-test macro.
 @inline(__always)
 func _strtodCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<CChar>?) -> Double {
 #if canImport(Darwin)
@@ -170,10 +172,8 @@ func _strtodCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<C
     _strtod_l(str, &end, _cLocale)
 #elseif os(OpenBSD) || NO_LOCALIZATION
     strtod(str, &end)
-#elseif os(FreeBSD)
-    _serialization_strtod_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)
 #else
-    strtod_l(str, &end, _cLocale)
+    _serialization_strtod_l(str.assumingMemoryBound(to: CChar.self), &end, UnsafeMutableRawPointer(_cLocale))
 #endif
 }
 
@@ -185,10 +185,8 @@ func _strtofCLocale(_ str: UnsafeRawPointer, _ end: inout UnsafeMutablePointer<C
     _strtof_l(str, &end, _cLocale)
 #elseif os(OpenBSD) || NO_LOCALIZATION
     strtof(str, &end)
-#elseif os(FreeBSD)
-    _serialization_strtof_l(str.assumingMemoryBound(to: CChar.self), &end, _cLocale)
 #else
-    strtof_l(str, &end, _cLocale)
+    _serialization_strtof_l(str.assumingMemoryBound(to: CChar.self), &end, UnsafeMutableRawPointer(_cLocale))
 #endif
 }
 

@@ -13,28 +13,17 @@
 #ifndef SERIALIZATION_SHIMS_H
 #define SERIALIZATION_SHIMS_H
 
-#include <stdlib.h>
-
-#if defined(__FreeBSD__)
-// FreeBSD declares strtod_l and strtof_l only in <xlocale.h>, which Swift's Glibc module doesn't include, so Swift can't see them.
-#include <locale.h>
-#include <xlocale.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-inline static double _serialization_strtod_l(const char *nptr, char **endptr, locale_t locale) {
-    return strtod_l(nptr, endptr, locale);
-}
-
-inline static float _serialization_strtof_l(const char *nptr, char **endptr, locale_t locale) {
-    return strtof_l(nptr, endptr, locale);
-}
+// strtod_l and strtof_l, taking the locale_t as an opaque pointer so that no libc locale declarations are needed to
+// import this header.
+double _serialization_strtod_l(const char *nptr, char **endptr, void *locale);
+float _serialization_strtof_l(const char *nptr, char **endptr, void *locale);
 
 #ifdef __cplusplus
 }
 #endif
-#endif /* __FreeBSD__ */
 
 #endif /* SERIALIZATION_SHIMS_H */
